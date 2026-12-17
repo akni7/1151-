@@ -1,0 +1,21 @@
+stateDiagram-v2
+    [*] --> MainMenu : 啟動遊戲 / 載入完成
+
+    state MainMenu {
+        [*] --> MenuIdle
+        MenuIdle --> MenuIdle : 切換按鍵預設 (Preset 1/2)
+    }
+
+    MainMenu --> Ready : 點擊 [開始遊戲 Start]
+    MainMenu --> [*] : 點擊 [退出遊戲 Exit] (僅 Windows)
+
+    Ready --> Playing : 按下 [空白鍵 Space] (僅開始遊戲，不觸發跳躍)
+
+    Playing --> Paused : 按下 [ESC]
+    Playing --> GameOver : 致命碰撞 (非超頻無敵狀態)
+
+    Paused --> Playing : 按下 [ESC] 或點擊 [繼續 Resume]
+    Paused --> MainMenu : 點擊 [返回主選單 Menu]
+
+    GameOver --> Ready : 點擊 [再玩一局 Retry] (過 restartInputDelay 後)
+    GameOver --> MainMenu : 點擊 [返回主選單 Menu]

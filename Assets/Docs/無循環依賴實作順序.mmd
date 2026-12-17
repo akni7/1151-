@@ -1,0 +1,15 @@
+flowchart TD
+    Phase1["Phase 1: 底層資料與配置 (無依賴)<br/>DATA-01 (GameRules SO) → DATA-02 (GameSessionState)"]
+    Phase2["Phase 2: 輸入與核心狀態機<br/>CORE-01 (InputReader) → CORE-02 (GameManager 五大狀態機) → CORE-03 (時間與速度曲線)"]
+    Phase3["Phase 3: 玩家動作與核心判定<br/>PLAYER-01 (基準線與接地) → PLAYER-02 (跳躍與重力) → PLAYER-03 (滑行與空中速降) → PLAYER-04 (致命碰撞與擦身) → PLAYER-05 (超頻無敵與結束清除)"]
+    Phase4["Phase 4: 關卡捲動、生成與計分<br/>SPAWN-01 (物件池) → SPAWN-02 (障礙位移與視差) → SPAWN-03 (防死局生成與緩衝帶)<br/>SCORE-01 (距離與 2X 計分) → DATA-03 (本地 Top 3 與 DEV 榜單)"]
+    Phase5["Phase 5: 介面與音效表現<br/>UI-01 (五大面板切換與 WebGL 退出隱藏) → UI-02 (HUD 即時數據) → UI-03 (結算與榜單輸入)<br/>AUDIO-01 (BGM 與動作/超頻 SFX)"]
+    Phase6["Phase 6: 驗證與測試輔助<br/>TEST-01 (Gizmos 判定框與防死局自動跑測工具)"]
+
+    Phase1 --> Phase2
+    Phase2 --> Phase3
+    Phase2 --> Phase4
+    Phase3 --> Phase4
+    Phase3 --> Phase5
+    Phase4 --> Phase5
+    Phase4 --> Phase6
