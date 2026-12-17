@@ -5,7 +5,7 @@
 - **遊戲類型**：2D Endless Runner（2D 無盡跑酷）
 - **目標平台**：Windows / WebGL
 - **團隊規模與開發週期**：1 人 / 4 週
-- **文件狀態**：草稿 v1.0（已整合第一章：遊戲概念與目標玩家、第二章：MDA 框架分析、第三章：心流理論與難度曲線設計、第四章：SDT 玩家動機分析、第五章：核心遊戲循環、第六章：遊戲規則與參數規格、第七章：遊戲狀態機規格、第八章：Unity 6 系統技術架構設計、第九章：功能拆解與規格矩陣、第十章：測試計畫）
+- **文件狀態**：草稿 v1.1（已整合第 1～10 章，並依第十一章 `GDD_review.md` 審查意見修正物理／數值／架構／測試一致性）
 
 ---
 
@@ -141,14 +141,16 @@ $$v(t) = \min(\text{maxSpeed},\ \text{initialSpeed} + \text{acceleration} \times
 
 代入初始參數：$\text{initialSpeed} = 5.0\ \text{units/s}$、$\text{acceleration} = 0.05\ \text{units/s}^2$、$\text{maxSpeed} = 10.0\ \text{units/s}$。速度將於 $t = 100\ \text{s}$（1 分 40 秒）達到上限，契合第一章設定之「單局 1～3 分鐘」節奏。
 
-| 經過時間 $t$ | 當前速度 $v(t)$ | 單一障礙通過視野時間（假設螢幕寬 $18\ \text{units}$） | 障礙生成間隔 $I(t)$（待驗證初始值） | 障礙距離間距 $D(t) = v(t) \times I(t)$ | 挑戰階段與心流定位（假設） |
+| 經過時間 $t$ | 當前速度 $v(t)$ | 有效預判距離通過時間（右緣 $+8.89$ 至 `playerAnchorX` $-5.0$，共 $13.89\ \text{units}$） | 障礙生成間隔 $I(t)$（依 $u$ 二次緩動公式） | 障礙中心間距 $D(t) = v(t) \times I(t)$ | 挑戰階段與心流定位（假設） |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **$0\ \text{s}$** | $5.0\ \text{units/s}$ | $3.60\ \text{s}$ | $2.20\ \text{s}$ | $11.00\ \text{units}$ | **暖身期（Onboarding）**：建立操作節奏，測試擦身感應框手感。 |
-| **$20\ \text{s}$** | $6.0\ \text{units/s}$ | $3.00\ \text{s}$ | $1.90\ \text{s}$ | $11.40\ \text{units}$ | **進入期（Engagement）**：開始混入高空懸掛障，要求跳躍與滑行切換。 |
-| **$40\ \text{s}$** | $7.0\ \text{units/s}$ | $2.57\ \text{s}$ | $1.65\ \text{s}$ | $11.55\ \text{units}$ | **成長期（Flow Entry）**：引入「連續組合障」，玩家開始利用擦身刷能量。 |
-| **$60\ \text{s}$** | $8.0\ \text{units/s}$ | $2.25\ \text{s}$ | $1.45\ \text{s}$ | $11.60\ \text{units}$ | **高專注期（Deep Focus）**：決策時間縮短，超頻開啟時機成為生存關鍵。 |
-| **$80\ \text{s}$** | $9.0\ \text{units/s}$ | $2.00\ \text{s}$ | $1.30\ \text{s}$ | $11.70\ \text{units}$ | **高壓挑戰期（High Tension）**：接近速度上限，連續節奏考驗肌肉記憶。 |
-| **$100\ \text{s}$ 及以後** | $10.0\ \text{units/s}$（上限） | $1.80\ \text{s}$ | $1.20\ \text{s}$（下限） | $12.00\ \text{units}$ | **極限考驗期（Mastery Peak）**：速度鎖定上限，僅靠組合變化與擦身博弈分出高下。 |
+| **$0\ \text{s}$** | $5.0\ \text{units/s}$ | $2.78\ \text{s}$ | $2.20\ \text{s}$ | $11.00\ \text{units}$ | **暖身期（Onboarding）**：僅生成地面矮障，建立操作節奏與擦身手感。 |
+| **$20\ \text{s}$** | $6.0\ \text{units/s}$ | $2.32\ \text{s}$ | $1.90\ \text{s}$ | $11.40\ \text{units}$ | **進入期（Engagement）**：達到 `highObstacleUnlockTime`，開始混入高空懸掛障。 |
+| **$40\ \text{s}$** | $7.0\ \text{units/s}$ | $1.98\ \text{s}$ | $1.65\ \text{s}$ | $11.55\ \text{units}$ | **成長期（Flow Entry）**：達到 `comboObstacleUnlockTime`，引入連續組合障。 |
+| **$60\ \text{s}$** | $8.0\ \text{units/s}$ | $1.74\ \text{s}$ | $1.45\ \text{s}$ | $11.60\ \text{units}$ | **高專注期（Deep Focus）**：決策時間縮短，超頻開啟時機成為生存關鍵。 |
+| **$80\ \text{s}$** | $9.0\ \text{units/s}$ | $1.54\ \text{s}$ | $1.30\ \text{s}$ | $11.70\ \text{units}$ | **高壓挑戰期（High Tension）**：接近速度上限，連續節奏考驗肌肉記憶。 |
+| **$100\ \text{s}$ 及以後** | $10.0\ \text{units/s}$（上限） | $1.39\ \text{s}$ | $1.20\ \text{s}$（下限） | $12.00\ \text{units}$ | **極限考驗期（Mastery Peak）**：速度鎖定上限，僅靠組合變化與擦身博弈分出高下。 |
+
+> **生成間隔曲線公式（對齊上表與第 6 章）**：設速度進度比例 $u = \text{clamp01}\!\left(\frac{v(t) - \text{initialSpeed}}{\text{maxSpeed} - \text{initialSpeed}}\right)$，則 $I(t) = \text{baseSpawnInterval} - (\text{baseSpawnInterval} - \text{minSpawnInterval}) \times (1.625u - 0.625u^2)$。代入 $u = 0, 0.2, 0.4, 0.6, 0.8, 1.0$ 精確對應 `2.20, 1.90, 1.65, 1.45, 1.30, 1.20 s`。
 
 ---
 
@@ -157,15 +159,15 @@ $$v(t) = \min(\text{maxSpeed},\ \text{initialSpeed} + \text{acceleration} \times
 為避免高速移動下隨機生成產生物理上無法閃避的死局，生成器（Spawner）必須強制執行以下三項限制：
 
 1. **物理動作硬冷卻距離（Minimum Action Distance, $D_{\min}$）**：
-  - 玩家完成一次完整「起跳 $\rightarrow$ 滯空 $\rightarrow$ 落地」或「滑行 $\rightarrow$ 站起」需要固定的物理時間 $T_{\text{action}}$（初始設為 $0.65\ \text{s}$），加上人類視覺反應時間 $T_{\text{react}}$（約 $0.25\ \text{s}$）。
-  - 兩個連續障礙物邊緣之間的**最小安全空間距離**必須滿足：
+  - 調整 `gravityScale = 4.5`（搭配 `jumpForce = 14.0`、`fallGravityMultiplier = 1.4`、$g = 9.81\ \text{m/s}^2$）後，完整「起跳 $\rightarrow$ 最高點（$2.22\ \text{units}$）$\rightarrow$ 落地」物理時間實測為 $0.317 + 0.268 = 0.585\ \text{s} \le T_{\text{action}}$（$0.65\ \text{s}$），加上人類視覺反應時間 $T_{\text{react}}$（約 $0.25\ \text{s}$），合計 $0.90\ \text{s}$。
+  - 兩個連續障礙物**邊緣之間**的**最小安全空間距離**（生成排程須扣除前後障礙物各自半寬）必須滿足：
      $$D_{\text{safe}}(v) = v(t) \times (T_{\text{action}} + T_{\text{react}}) + W_{\text{player}}$$
-  - 在最高速 $v = 10\ \text{units/s}$ 下，若 $T_{\text{action}} + T_{\text{react}} = 0.90\ \text{s}$ 且玩家寬度 $W_{\text{player}} = 1.0\ \text{unit}$，則兩障礙物淨空距離**絕對不可小於 $10.0\ \text{units}$**。當隨機抽出的間隔時間換算距離小於 $D_{\text{safe}}(v)$ 時，系統自動將生成時間向後順延。
+  - 在最高速 $v = 10\ \text{units/s}$ 下，若 $T_{\text{action}} + T_{\text{react}} = 0.90\ \text{s}$ 且玩家寬度 $W_{\text{player}} = 1.0\ \text{unit}$，則兩障礙物邊緣淨空距離**絕對不可小於 $10.0\ \text{units}$**。當隨機抽出的間隔時間換算邊緣淨空小於 $D_{\text{safe}}(v)$ 時，系統自動將生成時間向後順延。
 2. **互斥狀態組合禁制（State-Conflict Blacklist）**：
-  - **禁止「高空懸掛障」緊接「地面矮障」且無緩衝**：當玩家處於滑行壓低碰撞箱狀態通過高空障時，無法在滑行中途直接起跳；若後方緊貼地面障，必死無疑。生成器規則強制：高空障後方若接地面障，兩者淨空距離至少需額外增加 $0.3\ \text{s} \times v(t)$ 的起身緩衝。
-  - **禁止連續超過 3 個同類型高頻障礙**：防止單純重複按鍵導致的手指疲勞與節奏單調。
+  - **禁止「高空懸掛障」緊接「地面矮障」且無緩衝**：當玩家處於滑行壓低碰撞箱狀態通過高空障時，無法在滑行中途直接起跳；若後方緊貼地面障，必死無疑。生成器規則強制：高空障後方若接地面障，兩者邊緣淨空距離至少需額外增加 $0.3\ \text{s} \times v(t)$ 的起身緩衝。
+  - **禁止連續超過 3 個同類型高頻障礙**，且 **`Obs_Combo_A` 不可連續出現超過 1 次**（每次生成 `Obs_Combo_A` 後下一組必為單體障礙或觸發緩衝帶）。
 3. **強制安全緩衝帶（Safe Buffer Zone）觸發條件**：
-  - 每當累計生成 $N$ 組障礙（初始設為 $8$ 組）或連續出現「連續組合障」後，系統強制插入一段時間長度為 $T_{\text{buffer}}$（初始設為 $2.5\ \text{s}$）的純平地無障礙區間，重置玩家操作節奏並提供觀察下一步的喘息空間。
+  - 以「每次 `ObstacleSpawner` 執行生成」計為 `1` 組（`Obs_Combo_A` 亦計為 `1` 組）；每當累計生成達 `bufferTriggerCount`（初始設為 `8` 組）後，系統強制插入一段時間長度為 $T_{\text{buffer}}$（初始設為 `2.5 s`）的純平地無障礙區間，重置玩家操作節奏並提供觀察下一步的喘息空間。
 
 ---
 
@@ -182,7 +184,7 @@ $$v(t) = \min(\text{maxSpeed},\ \text{initialSpeed} + \text{acceleration} \times
 | `minSpawnInterval` | `1.20` | `s` | `0.95 ~ 1.50` | 於最高速下進行自動化模擬（Bot 或無敵跑測），確認實際生成距離恒大於 $D_{\text{safe}}(10)$。 |
 | `minSafeActionTime` | `0.90` | `s` | `0.75 ~ 1.15` | 錄製 Unity Gizmos 畫面，逐幀測量「滑行起身＋起跳越過矮障」的最短完成時間並加上 $0.2\ \text{s}$ 容錯。 |
 | `bufferTriggerCount` | `8` | `個障礙組` | `6 ~ 12` | 訪談測試者在高難度段是否感到過度疲勞，觀察緩衝帶出現時是否出現放鬆呼吸行為。 |
-| `safeBufferDuration` | `2.50` | `s` | `1.80 ~ 3.20` | 確認緩衝帶結束後的下一個障礙物在進入畫面時，玩家有至少 $1.5\ \text{s}$ 的視野預判時間。 |
+| `safeBufferDuration` | `2.50` | `s` | `1.80 ~ 3.20` | 確認緩衝帶結束後的下一個障礙物在進入畫面時，玩家在最高速下仍有至少 $1.35\ \text{s}$ 的有效視野預判時間（$13.89 / 10.0 = 1.39\ \text{s}$）。 |
 
 ---
 
@@ -232,7 +234,7 @@ $$v(t) = \min(\text{maxSpeed},\ \text{initialSpeed} + \text{acceleration} \times
   - 由於本專案嚴格界定為 **1 人 4 週、純單機離線 MVP（無線上排行榜、無帳號與多人連線）**，遊戲**無法提供真實的即時社交連結或全球玩家排名**。若強行加入聯網功能會直接導致開發超時；因此本專案在 Relatedness 維度屬於**先天弱項（Structural Limitation）**，設計目標僅為「在零網路成本下提供最低限度的擬社交／同機競爭氛圍」，不追求成為核心驅動力。
 - **對應遊戲功能（嚴格遵守無聯網限制之本地設計）**：
   1. **同機本機排行榜 Top 3（Local Arcade Leaderboard）**（純本地 `PlayerPrefs`）：在結算畫面顯示本機前 3 名高分紀錄（允許輸入 3 個英文字母縮寫，如 `AAA`），方便同學或試玩現場輪流在同一台電腦／瀏覽器挑戰彼此紀錄。
-  2. **開發者基準分數標竿（Developer Target Score）**（靜態常數）：在本地排行榜預設一筆「開發者紀錄（例如 `DEV - 1500 分`）」，讓單人遊玩時有一個具象的「擬人化挑戰對象」，而非對著冷冰冰的 `0` 分起步。
+  2. **開發者基準分數標竿（Developer Target Score）**（靜態常數）：在本地排行榜預設預載 3 筆本機街機基準分（`DEV - 5000`、`SYS - 3000`、`BOT - 1500`），讓單人遊玩時既有漸進目標也有具體的開發者標竿，而非從 `0` 分起步或第一局即虛假破紀錄。
 - **預期玩家行為**：在現場展示（如課程發表或朋友試玩）時，玩家會輪流操作同一台裝置嘗試超越前一位測試者或 `DEV` 的本地紀錄。
 - **可觀察指標（間接行為參考，非直接心理量測）**：
   - `LocalRankChallengeCount`：試玩現場有多人輪流遊玩時，玩家主動詢問或嘗試超越上一位測試者分數的次數。
@@ -337,13 +339,13 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`GR-01`** | **玩家定位與捲動移動** | 進入 `Ready` 或 `Playing` 狀態。 | 主角水平座標鎖定於左側基準點，僅在 Y 軸進行跳躍／落地／滑行位移；地面、障礙物與視差背景於 `Playing` 狀態依當前速度 $v(t)$ 向左（$-X$ 方向）捲動。 | 主角不可自行左右移動；`Ready`、`Paused`、`GameOver` 狀態下世界捲動速度必須為 `0`。 | • `playerAnchorX = -5.0` `units` `[待測試]` | 在 `Playing` 狀態持續跑動 $30\ \text{s}$，主角 X 座標始終維持於 `playerAnchorX`（誤差 $< 0.01\ \text{units}$），且障礙物以 $-v(t)$ 穩定左移。 |
 | **`GR-02`** | **動態線性加速曲線** | 處於 `Playing` 狀態時每幀隨局內經過時間 $t$ 更新。 | 依公式 $v(t) = \min(\text{maxSpeed},\ \text{initialSpeed} + \text{acceleration} \times t)$ 計算當下捲動速度並存入 `GameSessionState`。 | 速度不得超過 `maxSpeed`；暫停（`Paused`）期間時間 $t$ 停止累計；重開進入 `Ready` 時必須重置回 `initialSpeed`。 | • `initialSpeed = 5.0` `units/s` `[待測試]`<br>• `acceleration = 0.05` `units/s²` `[待測試]`<br>• `maxSpeed = 10.0` `units/s` `[待測試]` | 在 $t = 0\ \text{s}$ 速度為 `5.0 units/s`，$t = 100\ \text{s}$ 達到 `10.0 units/s`，且 $t = 120\ \text{s}$ 時仍維持 `10.0 units/s` 不再上升。 |
-| **`GR-03`** | **跳躍與可變重力** | 在 `Playing` 狀態下，玩家於接地或土狼時間（Coyote Time）內按下跳躍鍵；或於上升中途放開跳躍鍵。 | 給予主角向上初始速度起跳；若於上升階段提前放開跳躍鍵，則將上升速度乘以 `jumpCutMultiplier` 實現短跳；當垂直速度 $< 0$（下落階段）時套用較高重力倍率 `fallGravityMultiplier`。 | 不可空中二段跳；從 `Ready` 按下 `Space` 開始遊戲的當次按鍵**僅切換至 `Playing`，不得同時觸發跳躍**；滑行壓低狀態不可直接起跳，須先起身或解除滑行。 | • `jumpForce = 14.0` `units/s` `[待測試]`<br>• `jumpCutMultiplier = 0.5` `倍率` `[TBD]`<br>• `coyoteTime = 0.08` `s` `[TBD]`<br>• `gravityScale = 3.5` `倍率` `[待測試]`<br>• `fallGravityMultiplier = 1.4` `倍率` `[TBD]` | 輕點跳躍鍵與長按跳躍鍵可觀察到明顯跳躍高度差異；於 `Ready` 按 `Space` 開跑時主角保持貼地跑步不跳起。 |
-| **`GR-04`** | **滑行與空中速降** | 在 `Playing` 狀態下按住或按下滑行鍵。 | **接地時**：切換為滑行姿勢並依 `slideColliderHeightRatio` 縮減主角碰撞體高度（底邊貼齊地面不浮空），放開按鍵且上方無阻擋時恢復站立高度。<br>**滯空時**：立即覆寫向下速度為 `-fastFallSpeed` 執行快速落地，落地後若仍按住滑行鍵則直接銜接滑行。 | 滑行狀態不可觸發跳躍；碰撞箱縮放僅影響物理高度，不可改變腳底接地基準線。 | • `fastFallSpeed = 20.0` `units/s` `[待測試]`<br>• `slideColliderHeightRatio = 0.5` `倍率` `[待測試]` | 滑行期間可無傷通過高空懸掛障下方且腳底貼地；空中按下滑行鍵時主角以更快速度垂直落下並即時進入滑行。 |
-| **`GR-05`** | **障礙生成、防死局限制與安全緩衝帶** | 處於 `Playing` 狀態且生成計時器倒數歸零。 | 從物件池（`ObjectPooler`）抽取 `Obs_Low`、`Obs_High` 或 `Obs_Combo_A` 於螢幕右側外生成。<br>兩連續障礙邊緣淨空距離須滿足 $D_{\text{safe}}(v) = v(t) \times \text{minSafeActionTime} + W_{\text{player}}$（其中 $W_{\text{player}} = 1.0\ \text{unit}$）；累計生成達 `bufferTriggerCount` 組障礙或連續組合障後，強制插入長度為 `safeBufferDuration` 的無障礙平地緩衝帶。 | 生成間隔不可小於 `minSpawnInterval`；**禁止「高空懸掛障」緊接「地面矮障」且淨空不足**（須額外增加 $0.3\ \text{s} \times v(t)$ 起身緩衝）；**禁止連續超過 3 個同類型高頻障礙**。 | • `baseSpawnInterval = 2.20` `s` `[待測試]`<br>• `minSpawnInterval = 1.20` `s` `[待測試]`<br>• `minSafeActionTime = 0.90` `s` `[待測試]`<br>• `bufferTriggerCount = 8` `組` `[待測試]`<br>• `safeBufferDuration = 2.50` `s` `[待測試]`<br>• `W_player = 1.0` `unit`（結構基準） | 於最高速 `10.0 units/s` 連續跑測 3 分鐘，所有相鄰障礙淨空距離皆 $\ge 10.0\ \text{units}$，高障接矮障皆含額外 $3.0\ \text{units}$ 緩衝，且每 8 組後出現 `2.50 s` 無障礙區間。 |
+| **`GR-03`** | **跳躍與可變重力** | 在 `Playing` 狀態下，玩家於接地或土狼時間（Coyote Time）內按下跳躍鍵；或於上升中途放開跳躍鍵。 | 給予主角向上初始速度起跳（依 `gravityScale = 4.5` 達最高點 $2.22\ \text{units}$、總滯空 $0.585\ \text{s}$）；若於上升階段提前放開跳躍鍵，則將上升速度乘以 `jumpCutMultiplier` 實現短跳；當垂直速度 $< 0$（下落階段）時套用較高重力倍率 `fallGravityMultiplier`。 | 不可空中二段跳；`Ready` 與 `Playing` 透過雙 Action Map 隔離（詳見 `8.1`），從 `Ready` 按下 `Space` 開始遊戲的當次按鍵**不得同時觸發跳躍**；滑行壓低狀態不可直接起跳，須先起身或解除滑行。 | • `jumpForce = 14.0` `units/s` `[待測試]`<br>• `jumpCutMultiplier = 0.5` `倍率` `[TBD]`<br>• `coyoteTime = 0.08` `s` `[TBD]`<br>• `gravityScale = 4.5` `倍率` `[待測試]`<br>• `fallGravityMultiplier = 1.4` `倍率` `[TBD]` | 輕點跳躍鍵與長按跳躍鍵可觀察到明顯跳躍高度差異；完整跳躍可穩定越過高 `1.4 units` 之 `Obs_Low`；於 `Ready` 按 `Space` 開跑時主角保持貼地跑步不跳起。 |
+| **`GR-04`** | **滑行與空中速降** | 在 `Playing` 狀態下按住或按下滑行鍵。 | **接地時**：切換為滑行姿勢並依 `slideColliderHeightRatio` 縮減主角碰撞體高度（`1.8 → 0.9 units`，底邊對齊腳底不浮空）；放開按鍵且頭頂偵測（含 Trigger `Obstacle` 層）無阻擋時才恢復站立高度。<br>**滯空時**：立即覆寫向下速度為 `-fastFallSpeed` 執行快速落地，落地後若仍按住滑行鍵則直接銜接滑行。 | 滑行狀態不可觸發跳躍；在 `Obs_High` 正下方提早鬆開滑行鍵時須維持低姿直到離開後方無阻擋才可起身。 | • `fastFallSpeed = 20.0` `units/s` `[待測試]`<br>• `slideColliderHeightRatio = 0.5` `倍率` `[待測試]` | 滑行期間可無傷通過底緣離地 `1.2 units` 之 `Obs_High` 且腳底貼地；在 `Obs_High` 下方放開滑行鍵不會提早起身撞死；空中按滑行鍵即時速降並銜接滑行。 |
+| **`GR-05`** | **障礙生成、防死局限制與安全緩衝帶** | 處於 `Playing` 狀態且生成計時器倒數歸零。 | 依階段時間解鎖並從 `ObjectPooler` 抽取障礙：`t < 20s` 僅 `Obs_Low`、`t >= 20s` 解鎖 `Obs_High`、`t >= 40s` 解鎖 `Obs_Combo_A`。生成間隔依 $I(t) = \text{base} - (\text{base} - \text{min}) \times (1.625u - 0.625u^2)$ 計算（其中 $u = \text{clamp01}((v - v_0)/(v_{\max} - v_0))$）。<br>排程扣除前後障礙各自半寬後，邊緣淨空須滿足 $D_{\text{safe}}(v) = v(t) \times \text{minSafeActionTime} + W_{\text{player}}$；每累計 `bufferTriggerCount` 次 `Spawn`（`Obs_Combo_A` 計為 1 組）後強制插入 `safeBufferDuration` 無障礙緩衝帶。 | 生成間隔不可小於 `minSpawnInterval`；**禁止「高空懸掛障」緊接「地面矮障」且淨空不足**（須額外增加 $0.3\ \text{s} \times v(t)$ 緩衝）；**禁止連續超過 3 個同類型單體障礙**，且**禁止連續 2 個 `Obs_Combo_A`**。 | • `baseSpawnInterval = 2.20` `s` `[待測試]`<br>• `minSpawnInterval = 1.20` `s` `[待測試]`<br>• `minSafeActionTime = 0.90` `s` `[待測試]`<br>• `bufferTriggerCount = 8` `組` `[待測試]`<br>• `safeBufferDuration = 2.50` `s` `[待測試]`<br>• `highObstacleUnlockTime = 20.0` `s` `[待測試]`<br>• `comboObstacleUnlockTime = 40.0` `s` `[待測試]`<br>• `lowObstacleWidth = 1.0` / `highObstacleWidth = 1.4` / `comboObstacleWidth = 12.5` `units` `[固定]` | 於最高速 `10.0 units/s` 連續跑測 3 分鐘，所有相鄰障礙邊緣淨空皆 $\ge 10.0\ \text{units}$，高接矮皆含額外 $3.0\ \text{units}$ 緩衝，無連 4 同類單體與連 2 組合障，且每 8 組後出現 `2.50 s` 無障礙區間。 |
 | **`GR-06`** | **致命碰撞、擦身閃避與超頻無敵系統** | **致命碰撞**：主角 Hitbox 重疊障礙物本體。<br>**擦身**：主角進入障礙物外圍 `Near-Miss Sensor` 且未撞擊並完整離開。<br>**超頻**：能量達 `maxOverdriveEnergy` 時玩家按下觸發鍵。 | **常態碰撞**：立即觸發死亡並進入 `GameOver`。<br>**擦身成功**：`nearMissCount + 1`，超頻能量增加 `nearMissEnergyGain`（上限 `maxOverdriveEnergy`）。<br>**超頻啟動**：進入無敵狀態並開始 `overdriveDuration` 倒數；期間撞到障礙物視為擊碎／彈飛並維持計分。<br>**超頻結束**：倒數歸零瞬間清除主角半徑 `overdriveClearRadius` 內的重疊障礙物後恢復常態。 | 未達 `100%` 能量時按下超頻鍵無效；超頻期間不可再累積能量；同一個障礙物僅能觸發一次擦身判定，不可重複刷能量；超頻結束清除障礙不額外給分。 | • `nearMissEnergyGain = 25.0` `%` `[待測試]`<br>• `maxOverdriveEnergy = 100.0` `%` `[固定]`<br>• `overdriveDuration = 5.0` `s` `[待測試]`<br>• `overdriveClearRadius = 2.5` `units` `[TBD]` | 擦身 4 次後能量條達 `100%`；按下超頻鍵可無傷穿過障礙持續 `5.0 s`；超頻結束瞬間不會因重疊障礙立即暴斃。 |
 | **`GR-07`** | **距離計分與 2X 超頻倍率** | 處於 `Playing` 狀態時每幀依移動距離 $\Delta d = v(t) \times \Delta t$ 累加。 | 依公式 $\Delta\text{Score} = \Delta d \times \text{baseScorePerUnit} \times M$ 累加分數；常態時倍率 $M = 1$，超頻模式期間 $M = \text{overdriveScoreMultiplier}$。 | 顯示分數取整數（無條件捨去或四捨五入顯示，內部以浮點精確累加）；`Paused` 與 `GameOver` 狀態停止計分。 | • `baseScorePerUnit = 10.0` `分/unit` `[待測試]`<br>• `overdriveScoreMultiplier = 2.0` `倍率` `[固定]` | 在 `v = 5.0 units/s` 常態下跑 `2.0 s`（移動 `10 units`）得分約 `100` 分；相同速度開啟超頻跑 `2.0 s` 得分約 `200` 分。 |
-| **`GR-08`** | **暫停、平台退出與防誤觸重玩** | **暫停**：於 `Playing` 按下 `ESC`；於 `Paused` 按 `ESC` 或點擊繼續／主選單。<br>**重玩**：於 `GameOver` 點擊 Retry。<br>**退出**：於 `MainMenu` 點擊 Exit。 | **暫停**：切換至 `Paused` 並將 `Time.timeScale = 0`（`AudioListener` 或 BGM 依規格降音或暫停），恢復時還原 `Time.timeScale = 1`。<br>**重玩**：須經過 `restartInputDelay` 防誤觸延遲後才接受重新開始輸入，進入 `Ready` 並清空障礙池與重置 `GameSessionState`。<br>**退出**：僅 Windows 獨立執行檔顯示並可關閉程式，WebGL 平台自動隱藏退出按鈕。 | `MainMenu`、`Ready`、`GameOver` 狀態按下 `ESC` 不得觸發暫停；死亡後 `restartInputDelay` 秒內連續狂按按鍵不得瞬間重開跳過結算面板。 | • `restartInputDelay = 0.3` `s` `[TBD]` | `Paused` 期間 `Time.timeScale == 0` 且障礙與計時完全靜止；死亡瞬間連按空白鍵在 `0.3 s` 內不會誤觸重開；WebGL 建置下主選單無 Exit 按鈕。 |
-| **`GR-09`** | **結算與本地 Top 3 最高分榜** | 進入 `GameOver` 狀態時觸發結算。 | 結算本局最終分數、存活時間與擦身次數；讀取本地 `PlayerPrefs` 內之 Top 3 排行榜（初始無紀錄時預載 `defaultDevName` 與 `defaultDevScore`）。若本局分數大於第 3 名或空缺名次，顯示 `NEW RECORD!` 標章並開放輸入 3 個英文字母縮寫寫入本地榜單。 | 純本機 `PlayerPrefs` 儲存，嚴禁任何網路 API 呼叫；姓名縮寫固定為 3 個英數大寫字元（未輸入預設 `AAA` 或待定）；排行榜嚴格保留前 3 名降冪排序。 | • `defaultDevName = "DEV"` `字串` `[固定]`<br>• `defaultDevScore = 1500` `分` `[待測試]` | 全新安裝首度死亡（分數 `< 1500`）時榜單顯示 `DEV - 1500`；得分 `1600` 時顯示 `NEW RECORD!`，輸入縮寫重開遊戲後仍於本機 Top 3 保留該紀錄。 |
+| **`GR-08`** | **暫停、平台退出與防誤觸重玩** | **暫停**：於 `Playing` 按下 `ESC`；於 `Paused` 按 `ESC` 或點擊繼續／主選單。<br>**重玩**：於 `GameOver` 點擊 Retry。<br>**退出**：於 `MainMenu` 點擊 Exit。 | **暫停**：切換至 `Paused` 並將 `Time.timeScale = 0`（保持 `Panel_HUD` 顯示並將 `bgmSource.volume` 調降為 `0.25` 倍，不暫停 `AudioListener`），恢復時還原 `Time.timeScale = 1` 與 BGM 音量。<br>**重玩**：須經過 `restartInputDelay` 防誤觸延遲後才接受重新開始輸入，進入 `Ready` 並清空障礙池與重置 `GameSessionState`。<br>**退出**：僅 Windows 獨立執行檔顯示並可關閉程式，WebGL 平台自動隱藏退出按鈕。 | `MainMenu`、`Ready`、`GameOver` 狀態按下 `ESC` 不得觸發暫停；死亡後 `restartInputDelay` 秒內連續狂按按鍵不得瞬間重開跳過結算面板。 | • `restartInputDelay = 0.3` `s` `[TBD]`<br>• `pausedBgmVolumeRatio = 0.25` `倍率` `[固定]` | `Paused` 期間 `Time.timeScale == 0`、`bgmSource.volume` 降為 `0.25` 倍且障礙與計時靜止；死亡瞬間連按空白鍵在 `0.3 s` 內不會誤觸重開；WebGL 建置下主選單無 Exit 按鈕。 |
+| **`GR-09`** | **結算與本地 Top 3 最高分榜** | 進入 `GameOver` 狀態時觸發結算。 | 結算本局最終分數、存活時間與擦身次數；讀取本地 `PlayerPrefs` 內之 Top 3 排行榜（初始無紀錄時預載 `DEV - 5000`、`SYS - 3000`、`BOT - 1500` 三筆基準紀錄）。若本局分數大於第 3 名則進入榜單並即時以預設 `"AAA"` 寫入，開放輸入 3 個英數大寫縮寫即時覆寫更新；**僅於超越第 1 名時顯示 `NEW RECORD!` 標章**。 | 純本機 `PlayerPrefs` 儲存，嚴禁任何網路 API 呼叫；姓名縮寫固定為 3 個英數大寫字元（空白／無效輸入正規化為 `AAA`）；排行榜嚴格保留前 3 名降冪排序。 | • `defaultDevName = "DEV"` `字串` `[固定]`<br>• `defaultDevScore = 5000` `分` `[待測試]` | 全新安裝首度死亡（分數 `1000 < 1500`）時不上榜、不顯示 `NEW RECORD!`，榜單顯示 `DEV - 5000`／`SYS - 3000`／`BOT - 1500`；得分 `2000` 時進入第 3 名可輸入縮寫但不顯示 `NEW RECORD!`；得分 `5500` 時登頂並顯示 `NEW RECORD!`，重開仍保留。 |
 
 ---
 
@@ -362,27 +364,33 @@ GameRules (ScriptableObject - 唯讀配置資產)
 │   ├── jumpForce                : float = 14.0  (units/s, [待測試])
 │   ├── jumpCutMultiplier        : float = 0.5   (倍率, [TBD])
 │   ├── coyoteTime               : float = 0.08  (s, [TBD])
-│   ├── gravityScale             : float = 3.5   (倍率, [待測試])
+│   ├── gravityScale             : float = 4.5   (倍率, [待測試])
 │   ├── fallGravityMultiplier    : float = 1.4   (倍率, [TBD])
 │   ├── fastFallSpeed            : float = 20.0  (units/s, [待測試])
 │   └── slideColliderHeightRatio : float = 0.5   (倍率, [待測試])
 ├── [3. 障礙生成與安全緩衝帶 (GR-05)]
-│   ├── baseSpawnInterval  : float = 2.20    (s, [待測試])
-│   ├── minSpawnInterval   : float = 1.20    (s, [待測試])
-│   ├── minSafeActionTime  : float = 0.90    (s, [待測試])
-│   ├── bufferTriggerCount : int   = 8       (組, [待測試])
-│   └── safeBufferDuration : float = 2.50    (s, [待測試])
+│   ├── baseSpawnInterval        : float = 2.20  (s, [待測試])
+│   ├── minSpawnInterval         : float = 1.20  (s, [待測試])
+│   ├── minSafeActionTime        : float = 0.90  (s, [待測試])
+│   ├── bufferTriggerCount       : int   = 8     (組, [待測試])
+│   ├── safeBufferDuration       : float = 2.50  (s, [待測試])
+│   ├── highObstacleUnlockTime   : float = 20.0  (s, [待測試])
+│   ├── comboObstacleUnlockTime  : float = 40.0  (s, [待測試])
+│   ├── lowObstacleWidth         : float = 1.0   (units, [固定])
+│   ├── highObstacleWidth        : float = 1.4   (units, [固定])
+│   └── comboObstacleWidth       : float = 12.5  (units, [固定])
 ├── [4. 擦身與超頻無敵系統 (GR-06)]
 │   ├── nearMissEnergyGain   : float = 25.0  (%, [待測試])
 │   ├── maxOverdriveEnergy   : float = 100.0 (%, [固定])
 │   ├── overdriveDuration    : float = 5.0   (s, [待測試])
 │   └── overdriveClearRadius : float = 2.5   (units, [TBD])
-└── [5. 計分、重開與本地榜單 (GR-07, GR-08, GR-09)]
+└── [5. 計分、重開、音效與本地榜單 (GR-07, GR-08, GR-09)]
     ├── baseScorePerUnit         : float  = 10.0  (分/unit, [待測試])
     ├── overdriveScoreMultiplier : float  = 2.0   (倍率, [固定])
     ├── restartInputDelay        : float  = 0.3   (s, [TBD])
+    ├── pausedBgmVolumeRatio     : float  = 0.25  (倍率, [固定])
     ├── defaultDevName           : string = "DEV" (字串, [固定])
-    └── defaultDevScore          : int    = 1500  (分, [待測試])
+    └── defaultDevScore          : int    = 5000  (分, [待測試])
 ```
 
 ---
@@ -424,10 +432,10 @@ stateDiagram-v2
 | 狀態 (`GameState`) | 進入條件與初始化 (`OnEnter`) | 允許操作 (`Allowed Inputs`) | 執行中的功能 (`Active`) | 停止的功能 (`Stopped`) | 離開條件、清理動作 (`OnExit`) 與轉移目標 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`MainMenu`** | • 程式啟動載入完成，或從 `Paused` / `GameOver` 點擊返回主選單。<br>• 確保 `Time.timeScale = 1`、回收場上所有障礙物、顯示 `Panel_MainMenu`、載入本地 Top 3 榜單與按鍵 Preset。 | • 點擊 `[Start]` 按鈕<br>• 切換按鍵預設（Preset 1 / Preset 2）<br>• 點擊 `[Exit]` 按鈕（**僅 Windows**，WebGL 隱藏，依 `GR-08`） | • `MainMenuUI` 與本地排行榜顯示<br>• 按鍵 Preset 寫入 `PlayerPrefs`<br>• 選單待機 BGM／視差背景靜態或慢速展示（`TBD`） | • 局內計時 `elapsedTime`<br>• 玩家操作與角色物理判定<br>• 障礙生成（`ObstacleSpawner`）<br>• 分數累加與超頻倒數 | • **點擊 Start** $\rightarrow$ `Ready`<br>• **點擊 Exit（Windows）** $\rightarrow$ 結束程式<br>• 離開時隱藏 `Panel_MainMenu`。 |
-| **`Ready`** | • 從 `MainMenu` 點擊 Start，或從 `GameOver` 點擊 Retry。<br>• 重置 `GameSessionState`（`elapsedTime = 0`、`score = 0`、`nearMissCount = 0`、`overdriveEnergy = 0`、`overdriveTimer = 0`、`currentSpeed = initialSpeed`）。<br>• 清空並回收物件池內殘留障礙物、主角重設至 `(playerAnchorX, 地面基準)`、顯示 `Panel_Ready`。 | • **僅接受 `[Space]` 開始遊戲**（該次按鍵事件必須消費掉，**不得傳遞給跳躍輸入**，依 `GR-03`）。 | • `ReadyUI` 操作按鍵圖示與閃爍提示<br>• 主角待機／原地跑步動畫（`Time.timeScale = 1`） | • `elapsedTime` 計時推進<br>• 世界捲動（速度為 `0`）<br>• 跳躍／滑行／超頻輸入與 `ESC` 暫停<br>• 障礙生成（`ObstacleSpawner`）與計分 | • **按下 Space** $\rightarrow$ `Playing`<br>• 離開時隱藏 `Panel_Ready`，開啟局內輸入與生成計時。 |
-| **`Playing`** | • 從 `Ready` 按下 `Space`，或從 `Paused` 按 `ESC` / 點擊 Resume。<br>• 確保 `Time.timeScale = 1`、顯示 `Panel_HUD`、啟用局內操作（Jump / Slide / Overdrive / Pause）。 | • 跳躍鍵（依 Preset：`W / Up / Space` 或 `左鍵 / Space`）<br>• 滑行／空中速降鍵（`S / Down` 或 `右鍵`）<br>• 超頻鍵（`Shift / E`，能量 `100%` 時有效）<br>• `ESC`（暫停） | • **時間**：`elapsedTime` 累計與超頻倒數<br>• **速度與捲動**：依 `GR-02` 推進 $v(t)$<br>• **物理**：主角重力、跳躍、滑行碰撞縮放與致命／擦身感應<br>• **生成**：`ObstacleSpawner` 與安全緩衝帶（`GR-05`）<br>• **計分**：距離與 `2X` 倍率累加（`GR-07`） | • 選單／結算面板互動<br>• 按鍵預設切換 | • **按下 ESC** $\rightarrow$ `Paused`<br>• **非超頻狀態下發生致命碰撞** $\rightarrow$ `GameOver`<br>• 離開時關閉 `Playing` 專用操作監聽（或由狀態鎖定）。 |
-| **`Paused`** | • 於 `Playing` 狀態按下 `ESC`。<br>• 鎖定 `Time.timeScale = 0`、顯示 `Panel_Paused`、降低或暫停 BGM 音量（細節 `TBD`）。 | • 按下 `ESC` 或點擊 `[繼續 Resume]`<br>• 點擊 `[返回主選單 Menu]` | • `PausedUI` 面板與按鈕互動（使用 `unscaledTime` 或 UI 輸入模組） | • **時間**：`Time.timeScale = 0`，`elapsedTime` 與超頻倒數完全凍結<br>• **物理**：所有 `FixedUpdate` 與剛體運動暫停<br>• **生成與捲動**：完全靜止<br>• **計分**：完全停止 | • **按下 ESC 或點擊 Resume** $\rightarrow$ 還原 `Time.timeScale = 1`、隱藏 `Panel_Paused` $\rightarrow$ `Playing`<br>• **點擊 Menu** $\rightarrow$ **必須先還原 `Time.timeScale = 1`**、回收場上障礙物、隱藏 `Panel_Paused` 與 `Panel_HUD` $\rightarrow$ `MainMenu`。 |
-| **`GameOver`** | • 於 `Playing` 發生非超頻致命碰撞。<br>• 確保 `Time.timeScale = 1`（供結算動畫與防誤觸計時運作）、停止世界捲動與生成、執行 `GR-09` 結算（比對本地 Top 3，若上榜顯示 `NEW RECORD!`）、啟動 `restartInputDelay` 計時、顯示 `Panel_GameOver`。 | • `restartInputDelay`（`0.3 s [TBD]`）期間**忽略所有重玩／快捷鍵輸入**。<br>• 延遲結束後：輸入 3 字元姓名縮寫（若上榜）、點擊 `[再玩一局 Retry]`、點擊 `[返回主選單 Menu]`。 | • `GameOverUI` 與 `LocalLeaderboard` 讀寫（`PlayerPrefs`）<br>• 死亡動畫／撞擊 SFX 與結算面板顯示<br>• `restartInputDelay` 倒數計時 | • `elapsedTime` 累計與速度曲線推進<br>• 世界捲動與 `ObstacleSpawner` 生成<br>• 主角跳躍／滑行／超頻輸入與 `ESC` 暫停<br>• 分數繼續累加（鎖定最終結算分） | • **點擊 Retry（過 `restartInputDelay` 後）** $\rightarrow$ 隱藏 `Panel_GameOver`、觸發完整重開重置 $\rightarrow$ `Ready`<br>• **點擊 Menu** $\rightarrow$ 隱藏 `Panel_GameOver`、回收障礙物 $\rightarrow$ `MainMenu`。 |
+| **`Ready`** | • 從 `MainMenu` 點擊 Start，或從 `GameOver` 點擊 Retry。<br>• 重置 `GameSessionState`（`elapsedTime = 0`、`score = 0`、`nearMissCount = 0`、`overdriveEnergy = 0`、`overdriveTimer = 0`、`currentSpeed = initialSpeed`）。<br>• 清空並回收物件池內殘留障礙物、主角重設至 `(playerAnchorX, groundTopY)`、僅啟用 `System` Action Map（停用 `Gameplay` Map）、顯示 `Panel_Ready`。 | • **僅接受 `[Space]` 開始遊戲**（透過獨立 Action Map 隔離，該次按鍵事件**不得傳遞給 `Gameplay.Jump`**，依 `GR-03`）。 | • `ReadyUI` 操作按鍵圖示、閃爍提示與 1 行極簡擦身／超頻引導（`貼近障礙充能 → 滿格按 [Shift/E] 超頻 2X`）<br>• 主角待機／原地跑步動畫（`Time.timeScale = 1`） | • `elapsedTime` 計時推進<br>• 世界捲動（速度為 `0`）<br>• `Gameplay` 動作與 `ESC` 暫停<br>• 障礙生成與計分 | • **按下 Space** $\rightarrow$ `Playing`<br>• 離開時隱藏 `Panel_Ready`，於下一幀啟用 `Gameplay` Action Map 並啟動生成計時。 |
+| **`Playing`** | • 從 `Ready` 按下 `Space`，或從 `Paused` 按 `ESC` / 點擊 Resume。<br>• 確保 `Time.timeScale = 1`、`bgmSource.volume = 1.0`、顯示 `Panel_HUD`、啟用 `Gameplay` 與 `Pause` 操作。 | • 跳躍鍵（依 Preset：`W / Up / Space` 或 `左鍵 / Space`）<br>• 滑行／空中速降鍵（`S / Down` 或 `右鍵`）<br>• 超頻鍵（`Shift / E`，能量 `100%` 時有效）<br>• `ESC`（暫停） | • **時間**：`elapsedTime` 累計與超頻倒數<br>• **速度與捲動**：依 `GR-02` 推進 $v(t)$<br>• **物理**：主角重力、跳躍、滑行碰撞縮放與致命／擦身感應<br>• **生成**：`ObstacleSpawner` 與安全緩衝帶（`GR-05`）<br>• **計分**：距離與 `2X` 倍率累加（`GR-07`） | • 選單／結算面板互動<br>• 按鍵預設切換 | • **按下 ESC** $\rightarrow$ `Paused`<br>• **非超頻狀態下發生致命碰撞** $\rightarrow$ `GameOver`<br>• 離開時停用 `Gameplay` Action Map。 |
+| **`Paused`** | • 於 `Playing` 狀態按下 `ESC`。<br>• 鎖定 `Time.timeScale = 0`、**保留 `Panel_HUD` 可見但凍結更新，疊加顯示 `Panel_Paused`**、將 `bgmSource.volume` 調降為 `0.25` 倍（`pausedBgmVolumeRatio`）。 | • 按下 `ESC` 或點擊 `[繼續 Resume]`<br>• 點擊 `[返回主選單 Menu]` | • `PausedUI` 面板與按鈕互動（使用 `unscaledTime` 或 UI 輸入模組）<br>• `Panel_HUD` 維持靜態疊加顯示 | • **時間**：`Time.timeScale = 0`，`elapsedTime` 與超頻倒數完全凍結<br>• **物理**：所有 `FixedUpdate` 與剛體運動暫停<br>• **生成與捲動**：完全靜止<br>• **計分**：完全停止 | • **按下 ESC 或點擊 Resume** $\rightarrow$ 還原 `Time.timeScale = 1` 與 `bgmSource.volume = 1.0`、隱藏 `Panel_Paused` $\rightarrow$ `Playing`<br>• **點擊 Menu** $\rightarrow$ **必須先還原 `Time.timeScale = 1` 與音量**、回收場上障礙物、同時隱藏 `Panel_Paused` 與 `Panel_HUD` $\rightarrow$ `MainMenu`。 |
+| **`GameOver`** | • 於 `Playing` 發生非超頻致命碰撞。<br>• 確保 `Time.timeScale = 1`、停止世界捲動與生成、執行 `GR-09` 結算（若大於第 3 名則即時以 `"AAA"` 寫入本機榜單；僅超越第 1 名時顯示 `NEW RECORD!`）、啟動 `restartInputDelay` 計時、顯示 `Panel_GameOver`。 | • `restartInputDelay`（`0.3 s [TBD]`）期間**忽略所有重玩／快捷鍵輸入**。<br>• 延遲結束後：輸入 3 字元姓名縮寫（修改即即時覆寫 `PlayerPrefs`）、點擊 `[再玩一局 Retry]`、點擊 `[返回主選單 Menu]`。 | • `GameOverUI` 與 `LocalLeaderboard` 讀寫（`PlayerPrefs`）<br>• 死亡動畫／死亡 SFX 與結算面板顯示<br>• `restartInputDelay` 倒數計時 | • `elapsedTime` 累計與速度曲線推進<br>• 世界捲動與 `ObstacleSpawner` 生成<br>• 主角跳躍／滑行／超頻輸入與 `ESC` 暫停<br>• 分數繼續累加（鎖定最終結算分） | • **點擊 Retry（過 `restartInputDelay` 後）** $\rightarrow$ 確認儲存縮寫、隱藏 `Panel_GameOver`、觸發完整重開重置 $\rightarrow$ `Ready`<br>• **點擊 Menu** $\rightarrow$ 確認儲存縮寫、回收障礙物、隱藏 `Panel_GameOver` $\rightarrow$ `MainMenu`。 |
 
 ---
 
@@ -439,13 +447,13 @@ stateDiagram-v2
 | `MainMenu` | 切換按鍵預設 | 處於 `MainMenu` | 切換 Preset 1 / Preset 2 並儲存至 `PlayerPrefs` | `MainMenu` |
 | `MainMenu` | 點擊 `[Start]` | 處於 `MainMenu` | 重置 `GameSessionState`、清空障礙池、主角定位於 `playerAnchorX` | `Ready` |
 | `MainMenu` | 點擊 `[Exit]` | 僅 Windows 平台（`#if !UNITY_WEBGL`） | 呼叫 `Application.Quit()` | `[*]`（結束） |
-| `Ready` | 按下 `[Space]` | 處於 `Ready` | **消費該次空白鍵事件（不觸發跳躍）**、顯示 HUD、啟動計時與生成 | `Playing` |
-| `Playing` | 按下 `[ESC]` | 處於 `Playing` | 設定 `Time.timeScale = 0`、顯示 `Panel_Paused` | `Paused` |
-| `Playing` | 致命碰撞 | 處於 `Playing` 且 `isOverdriveActive == false` | 停止捲動、生成與計分；執行死亡特效與 Top 3 結算；啟動 `restartInputDelay` | `GameOver` |
-| `Paused` | 按下 `[ESC]` 或點擊 `[Resume]` | 處於 `Paused` | 隱藏 `Panel_Paused`、還原 `Time.timeScale = 1` | `Playing` |
-| `Paused` | 點擊 `[Menu]` | 處於 `Paused` | **還原 `Time.timeScale = 1`**、回收障礙物、隱藏 `Panel_Paused` 與 `Panel_HUD` | `MainMenu` |
-| `GameOver` | 點擊 `[Retry]` | 處於 `GameOver` 且已過 `restartInputDelay` | 儲存榜單（若有新紀錄）、重置 `GameSessionState`、清空障礙池、主角復位 | `Ready` |
-| `GameOver` | 點擊 `[Menu]` | 處於 `GameOver` | 儲存榜單（若有新紀錄）、回收障礙物、隱藏 `Panel_GameOver` | `MainMenu` |
+| `Ready` | 按下 `[Space]` | 處於 `Ready` | **停用 `System.StartGame` 並於下一幀啟用 `Gameplay` Map（不觸發跳躍）**、顯示 HUD、啟動計時與生成 | `Playing` |
+| `Playing` | 按下 `[ESC]` | 處於 `Playing` | 設定 `Time.timeScale = 0`、BGM 降為 `0.25` 倍、疊加顯示 `Panel_Paused`（保留 `Panel_HUD`） | `Paused` |
+| `Playing` | 致命碰撞 | 處於 `Playing` 且 `isOverdriveActive == false` | 停止捲動、生成與計分；執行死亡特效與 Top 3 即時結算；啟動 `restartInputDelay` | `GameOver` |
+| `Paused` | 按下 `[ESC]` 或點擊 `[Resume]` | 處於 `Paused` | 隱藏 `Panel_Paused`、還原 `Time.timeScale = 1` 與 BGM 音量 | `Playing` |
+| `Paused` | 點擊 `[Menu]` | 處於 `Paused` | **還原 `Time.timeScale = 1` 與 BGM 音量**、回收障礙物、隱藏 `Panel_Paused` 與 `Panel_HUD` | `MainMenu` |
+| `GameOver` | 點擊 `[Retry]` | 處於 `GameOver` 且已過 `restartInputDelay` | 確認更新榜單寫入、重置 `GameSessionState`、清空障礙池、主角復位 | `Ready` |
+| `GameOver` | 點擊 `[Menu]` | 處於 `GameOver` | 確認更新榜單寫入、回收障礙物、隱藏 `Panel_GameOver` | `MainMenu` |
 
 ---
 
@@ -466,9 +474,11 @@ stateDiagram-v2
 
 ### 8.1 輸入系統與套件規範（Input & Package Policy）
 
-- **唯一輸入方案**：採用 Unity 官方 **Input System**（`com.unity.inputsystem`），透過 `Assets/_Project/Input/GameControls.inputactions` 統一管理動作映射（`Jump`、`Slide`、`Overdrive`、`Pause`、`StartGame`）與兩組 Control Schemes（`Preset1` / `Preset2`）。
+- **唯一輸入方案**：採用 Unity 官方 **Input System**（`com.unity.inputsystem`），透過 `Assets/_Project/Input/GameControls.inputactions` 管理雙 Action Map 與雙 Control Schemes：
+  - **雙 Action Map 隔離**：`System` Map（含 `StartGame`、`Pause`）與 `Gameplay` Map（含 `Jump`、`Slide`、`Overdrive`）。進入 `Ready` 時僅啟用 `System` Map；按下 `Space` 切換至 `Playing` 後延遲至下一幀才啟用 `Gameplay` Map，從架構層防止同幀 `Space` 誤觸跳躍。
+  - **Control Schemes 裝置綁定**：`Preset1` 綁定 `Keyboard` 裝置；`Preset2` 綁定 `Keyboard&Mouse` 雙裝置群組（確保滑鼠跳躍／滑行與鍵盤 `Space` / `E` / `Shift` / `ESC` 同時生效）。
 - **禁止混用**：所有腳本嚴禁呼叫舊版 `Input.GetKey` / `Input.GetMouseButton`；UI `EventSystem` 僅使用 `InputSystemUIInputModule`。
-- **套件精簡原則**：僅使用 Unity 6 2D 核心內建模組（UGUI、TextMeshPro、Input System、2D Physics / Sprite / Animation），不引入額外第三方商業或未核准套件，以確保 1 人 4 週開發可控且 WebGL 打包維持輕量（$\le 30\ \text{MB}$）。
+- **套件精簡原則**：僅使用 Unity 6 2D 核心內建模組（UGUI、TextMeshPro、Input System、2D Physics / Sprite / Animation，以及官方內建 `com.unity.test-framework` 測試框架），不引入額外第三方商業或未核准套件，以確保 1 人 4 週開發可控且 WebGL 打包維持輕量（$\le 30\ \text{MB}$）。
 
 ---
 
@@ -507,8 +517,10 @@ Assets/
 │       ├── Player/               # PlayerController, PlayerCollision
 │       ├── Level/                # ObstacleSpawner, ObstacleMover, ObjectPooler, ParallaxScroller
 │       ├── Audio/                # AudioManager
-│       └── UI/                   # UIManager, MainMenuUI, ReadyUI, HudUI, PausedUI, GameOverUI, LocalLeaderboard
-└── Docs/                         # 設計文件（GDD_draft.md、遊戲狀態機規格.mmd、無循環依賴實作順序.mmd）
+│       ├── UI/                   # UIManager, MainMenuUI, ReadyUI, HudUI, PausedUI, GameOverUI, LocalLeaderboard
+│       └── Test/                 # (選配 QA/Gizmos) AntiDeadlockAutoRunner, PlaytestTelemetryLogger
+│   └── Tests/                    # Unity Test Framework 測試組件（EditMode / PlayMode）
+└── Docs/                         # 設計文件（GDD_draft.md、GDD_review.md、CHANGELOG.md、遊戲狀態機規格.mmd、無循環依賴實作順序.mmd）
 ```
 
 ---
@@ -553,39 +565,40 @@ MainScene
 
 | Prefab 名稱 | 路徑 | 組成結構與元件配置 | 用途 |
 | :--- | :--- | :--- | :--- |
-| **`Player.prefab`** | `Prefabs/Player.prefab` | 根物件：`SpriteRenderer`、`Rigidbody2D`、`BoxCollider2D`、`Animator`、`PlayerController`、`PlayerCollision`；子物件可選 `GroundCheck`（腳底射線／重疊點） | 主角可重用預製件，位置錨定於 `playerAnchorX`。 |
-| **`GroundChunk.prefab`** | `Prefabs/GroundChunk.prefab` | `SpriteRenderer`、`BoxCollider2D`（地面碰撞或僅視覺循環區塊，視 `GroundSystem` 碰撞線策略）與捲動位移元件 | 無限捲動地板區塊，由 `ObjectPooler` 循環回收。 |
-| **`Obs_Low.prefab`** | `Prefabs/Obstacles/Obs_Low.prefab` | **根物件**：`SpriteRenderer`、`BoxCollider2D`（`IsTrigger = true`，Layer `Obstacle`）、`ObstacleMover`<br>**子物件 `NearMissSensor`**：`BoxCollider2D`（`IsTrigger = true`，Layer `NearMiss`，略大於本體外圍） | 地面矮障（需跳躍閃避或擦身）。 |
-| **`Obs_High.prefab`** | `Prefabs/Obstacles/Obs_High.prefab` | 結構同 `Obs_Low.prefab`，懸掛於站立身高可碰撞、滑行身高可通過之高度 | 高空懸掛障（需滑行通過或擦身）。 |
-| **`Obs_Combo_A.prefab`** | `Prefabs/Obstacles/Obs_Combo_A.prefab` | **根物件**：`ObstacleMover`（統一移動與整體回池管理）<br>**子物件**：依 `GR-05` 預設安全淨空距離排列之多個矮障／高障節點與各自 `NearMissSensor` | 連續組合障，避免單體隨機拼接產生無解間距。 |
+| **`Player.prefab`** | `Prefabs/Player.prefab` | 根物件：`SpriteRenderer`、`Rigidbody2D`、`BoxCollider2D`（Pivot 對齊腳底，站立 `1.0 x 1.8 units`，`offset = (0, 0.9)`）、`Animator`、`PlayerController`、`PlayerCollision`；子物件 `GroundCheck` 與 `CeilingCheck` | 主角可重用預製件，位置錨定於 `(playerAnchorX, groundTopY = -3.0)`。 |
+| **`GroundChunk.prefab`** | `Prefabs/GroundChunk.prefab` | `SpriteRenderer`、`ObstacleMover`（**純視覺循環區塊，不掛載碰撞體**，避免接縫卡住角色） | 無限捲動地板視覺區塊，由 `ObjectPooler` 循環回收。 |
+| **`Obs_Low.prefab`** | `Prefabs/Obstacles/Obs_Low.prefab` | **根物件**：`SpriteRenderer`、`BoxCollider2D`（`1.0 x 1.4 units`，`IsTrigger = true`，Layer `Obstacle`）、`ObstacleMover`<br>**子物件 `NearMissSensor`**：`BoxCollider2D`（`2.2 x 2.2 units`，外擴左／右 `+0.6`、上 `+0.8`，`IsTrigger = true`，Layer `NearMiss`） | 地面矮障（`lowObstacleY = -2.3`，需跳躍閃避或擦身）。 |
+| **`Obs_High.prefab`** | `Prefabs/Obstacles/Obs_High.prefab` | **根物件**：`BoxCollider2D`（`1.4 x 1.6 units`，底緣離地 `1.2 units`、`highObstacleY = -1.0`，`IsTrigger = true`，Layer `Obstacle`）<br>**子物件 `NearMissSensor`**：`BoxCollider2D`（`2.6 x 2.2 units`，底緣延伸至離地 `0.85 units`，Layer `NearMiss`） | 高空懸掛障（站立 `1.8` 必撞、滑行 `0.9` 可安全通過並觸發擦身）。 |
+| **`Obs_Combo_A.prefab`** | `Prefabs/Obstacles/Obs_Combo_A.prefab` | **根物件**：`ObstacleMover`（總寬 `12.5 units`，整體回池管理）<br>**子物件**：兩組 `Obs_Low`（`1.0 x 1.4`）以固定 `10.5 units` 邊緣淨空排列（中心距 `11.5 units`）及各自 `NearMissSensor` | 連續雙矮障節奏組（全速域皆滿足 `D_safe(10) >= 10.0 units` 且無高接矮衝突）。 |
 
 ---
 
 ### 8.6 C# Script 職責與腳本依賴關係
 
-#### 1. 腳本職責總表（共 19 支，依資料夾分類）
+#### 1. 腳本職責總表（共 19 支正式腳本 ＋ 選配測試／遙測輔助）
 
 | 資料夾 | 腳本名稱 | 單一職責說明 |
 | :--- | :--- | :--- |
 | **`Core/`** | `GameState.cs` | 定義 `MainMenu`、`Ready`、`Playing`、`Paused`、`GameOver` 五大狀態列舉。 |
 | **`Core/`** | `GameRules.cs` | 唯讀 `ScriptableObject` 配置類別，集中管理第 6 章所有規則參數（`GR-01`～`GR-09`）。 |
-| **`Core/`** | `GameSessionState.cs` | 單局執行期記憶體資料容器（`elapsedTime`、`currentSpeed`、`score`、`overdriveEnergy`、`overdriveTimer`、`isOverdriveActive`、`nearMissCount`），不寫回 `GameRules` asset。 |
-| **`Core/`** | `GameManager.cs` | 核心狀態機控制器：管理五大狀態切換、驅動 $v(t)$ 與計分、超頻倒數與結束清障觸發、對外發布狀態與數值更新事件。 |
-| **`Input/`** | `InputReader.cs` | 封裝 `GameControls.inputactions`，管理 Preset 1/2 切換（`PlayerPrefs`），依當前 `GameState` 過濾並發布 `OnStartPressed`、`OnJumpPressed`、`OnJumpReleased`、`OnSlideChanged`、`OnOverdrivePressed`、`OnPausePressed`。 |
-| **`Player/`** | `PlayerController.cs` | 鎖定 `playerAnchorX`、執行接地偵測（含 `coyoteTime`）、跳躍／可變跳高、滑行碰撞箱縮放與空中速降、同步 `Animator` 狀態參數。 |
-| **`Player/`** | `PlayerCollision.cs` | 偵測 `Obstacle` 與 `NearMiss` 觸發事件：常態撞障回報死亡；超頻期間撞障觸發擊碎視覺與音效；離開感應框且未碰撞時回報擦身成功（同一障礙不重複計次）；超頻結束時執行 `overdriveClearRadius` 清除重疊障礙。 |
+| **`Core/`** | `GameSessionState.cs` | 單局執行期記憶體資料容器（`elapsedTime`、`currentSpeed`、`score`、`overdriveEnergy`、`overdriveTimer`、`isOverdriveActive`、`nearMissCount`，以及 2.4／4.1 遙測欄位 `overdriveReadyTimestamp`、`overdriveHoldDuration`、`lastOverdriveEndTimestamp`、`timeSinceOverdriveEnd`），不寫回 `GameRules` asset。 |
+| **`Core/`** | `GameManager.cs` | 核心狀態機控制器：管理五大狀態切換、驅動 $v(t)$ 與計分、超頻倒數與結束清障觸發、協調雙 Action Map 切換與對外發布事件。 |
+| **`Input/`** | `InputReader.cs` | 封裝 `GameControls.inputactions`（僅依賴 `GameState` 列舉與 `PlayerPrefs`，不參考 `GameManager`），管理 `Preset1`／`Preset2` 切換並發布 `OnStartPressed`、`OnJumpPressed`、`OnJumpReleased`、`OnSlideChanged`、`OnOverdrivePressed`、`OnPausePressed`。 |
+| **`Player/`** | `PlayerController.cs` | 鎖定 `playerAnchorX`、執行接地偵測（含 `coyoteTime`）、跳躍／可變跳高、滑行碰撞箱縮放（含 `Obstacle` Trigger 頭頂防卡檢查）與空中速降、同步 `Animator`。 |
+| **`Player/`** | `PlayerCollision.cs` | 偵測 `Obstacle` 與 `NearMiss` 觸發事件：常態撞障回報死亡；超頻期間撞障觸發擊碎視覺與 `smashClip`；離開感應框且未碰撞時回報擦身成功；超頻結束時執行 `overdriveClearRadius` 清障。 |
 | **`Level/`** | `ObjectPooler.cs` | 預生成與回收 `Obs_Low`、`Obs_High`、`Obs_Combo_A` 及 `GroundChunk`，提供 `Spawn`、`Despawn` 與 `RecycleAllObstacles`。 |
-| **`Level/`** | `ObstacleSpawner.cs` | 僅於 `Playing` 狀態運作；依 `GR-05` 計算生成間隔、檢查 $D_{\text{safe}}(v)$ 與高接矮額外緩衝、禁止連 3 同類、每 `bufferTriggerCount` 組插入 `safeBufferDuration` 緩衝帶。 |
+| **`Level/`** | `ObstacleSpawner.cs` | 僅於 `Playing` 狀態運作；依 `GR-05` 階段時間解鎖、公式計算 $I(t)$、扣除前後半寬檢查 $D_{\text{safe}}(v)$ 與高接矮緩衝、禁止連 4 同類與連 2 組合障、每 `bufferTriggerCount` 組插入 `safeBufferDuration` 緩衝帶。 |
 | **`Level/`** | `ObstacleMover.cs` | 掛載於障礙物／地板區塊；向 `GameManager` 讀取目前 $v(t)$ 向左位移，超出螢幕左側邊界自動呼叫 `ObjectPooler` 回收。 |
 | **`Level/`** | `ParallaxScroller.cs` | 依層級倍率（遠景最慢、近景最快）與目前 $v(t)$ 捲動 `ParallaxBackground` 多層背景。 |
-| **`Audio/`** | `AudioManager.cs` | 訂閱狀態與動作事件，負責播放 BGM 與跳躍、滑行、擦身、超頻啟動、撞擊死亡等 SFX。 |
-| **`UI/`** | `LocalLeaderboard.cs` | 純本機 `PlayerPrefs` 排行榜資料存取類別（維護前 3 名、預載 `DEV - 1500`、判斷是否上榜與寫入 3 字元縮寫）。 |
-| **`UI/`** | `UIManager.cs` | 訂閱 `GameManager.OnStateChanged`，集中切換五大 UI Panel 的顯示與隱藏。 |
+| **`Audio/`** | `AudioManager.cs` | 訂閱狀態與動作事件，播放 BGM（`Paused` 降為 `0.25` 倍音量）與跳躍、滑行、擦身、超頻啟動、超頻擊碎（`smashClip`）、死亡撞擊（`deathClip`）等 SFX。 |
+| **`UI/`** | `LocalLeaderboard.cs` | 純本機 `PlayerPrefs` 排行榜資料存取類別（維護降冪前 3 名、預載 `DEV - 5000`／`SYS - 3000`／`BOT - 1500`、判斷登頂 `NEW RECORD!` 與上榜即時寫入／更新 3 字元縮寫）。 |
+| **`UI/`** | `UIManager.cs` | 訂閱 `GameManager.OnStateChanged`，依狀態控制五大 UI Panel 顯示（`Paused` 時採疊加顯示 `Panel_Paused` 並保留 `Panel_HUD`）。 |
 | **`UI/`** | `MainMenuUI.cs` | 控制 `Panel_MainMenu`（Start 按鈕、Preset 切換顯示、Top 3 榜單顯示、WebGL 下隱藏 Exit 按鈕）。 |
-| **`UI/`** | `ReadyUI.cs` | 控制 `Panel_Ready`（鍵位圖示與「按 SPACE 起跑」閃爍提示）。 |
+| **`UI/`** | `ReadyUI.cs` | 控制 `Panel_Ready`（鍵位圖示、「按 SPACE 起跑」閃爍提示與 1 行極簡擦身／超頻引導）。 |
 | **`UI/`** | `HudUI.cs` | 控制 `Panel_HUD`（即時分數、超頻能量條百分比與滿格提示、`2X` 倍率與倒數顯示）。 |
 | **`UI/`** | `PausedUI.cs` | 控制 `Panel_Paused`（繼續 Resume 與返回主選單 Menu 按鈕事件）。 |
-| **`UI/`** | `GameOverUI.cs` | 控制 `Panel_GameOver`（結算分數／存活時間／擦身數、`NEW RECORD!` 標章、3 字元輸入框、Top 3 榜單、過 `restartInputDelay` 後啟用 Retry 與 Menu 按鈕）。 |
+| **`UI/`** | `GameOverUI.cs` | 控制 `Panel_GameOver`（結算分數／存活時間／擦身數、僅刷新第 1 名顯示 `NEW RECORD!`、3 字元即時存檔輸入框、Top 3 榜單、過 `restartInputDelay` 後啟用 Retry 與 Menu 按鈕）。 |
+| **`Test/`** *(選配 QA)* | `AntiDeadlockAutoRunner.cs` / `PlaytestTelemetryLogger.cs` | 執行 `GR-05` 最高速 `180 s` 防死局驗證跑測，並輸出第 `2.4`／`4.1` 節試玩指標 Log（`OverdriveHoldDuration`、`TimeSinceOverdriveEnd`、Retry 反應時間）。 |
 
 #### 2. 腳本依賴圖（單向無循環依賴）
 
@@ -611,7 +624,7 @@ MainScene
 ### 8.7 `ScriptableObject` 欄位參考
 
 - 唯一配置資產：`Assets/_Project/Configs/DefaultGameRules.asset`（對應 `GameRules.cs`）。
-- 完整 25 個欄位名稱、型別、預設值與單位已定義於 **第六章 `6.3` 節**，此處直接沿用，不重複複製以免產生雙重維護衝突。
+- 完整 31 個欄位名稱、型別、預設值與單位已定義於 **第六章 `6.3` 節**，此處直接沿用，不重複複製以免產生雙重維護衝突。
 
 ---
 
@@ -619,10 +632,10 @@ MainScene
 
 | 物件 | 元件 | 關鍵設定 | 設計說明 |
 | :--- | :--- | :--- | :--- |
-| **`Player`** | `Rigidbody2D` | `Body Type = Dynamic`、`Gravity Scale = 3.5`（啟動時由 `GameRules` 同步）、`Collision Detection = Continuous`、`Constraints = Freeze Rotation Z` | 連續碰撞偵測避免高速下落穿透地面；鎖定 Z 軸旋轉防止角色翻倒。 |
-| **`Player`** | `BoxCollider2D` | `IsTrigger = false`；站立尺寸基準寬 `1.0`；滑行時 `size.y *= slideColliderHeightRatio`，同步向下調整 `offset.y` | **底邊鎖定對齊腳底**：縮小高度時不可讓角色懸空或穿入地板。 |
+| **`Player`** | `Rigidbody2D` | `Body Type = Dynamic`、`Gravity Scale = 4.5`（啟動時由 `GameRules` 同步）、`Collision Detection = Continuous`、`Constraints = Freeze Rotation Z` | 連續碰撞偵測避免高速下落穿透地面；鎖定 Z 軸旋轉防止角色翻倒；總跳躍時間 $0.585\ \text{s} \le 0.65\ \text{s}$。 |
+| **`Player`** | `BoxCollider2D` | `IsTrigger = false`；站立尺寸 `1.0 x 1.8`、`offset = (0, 0.9)`（Pivot 在腳底）；滑行時 `size.y = 0.9`、`offset.y = 0.45` | **底邊鎖定對齊腳底**：縮小高度時不懸空或穿入地板；放開滑行時以 `ContactFilter2D(useTriggers = true)` 偵測頭頂 `Obstacle` 層。 |
 | **`Player`** | `Animator` | Controller：`Player_AC.controller`；參數：`IsGrounded (bool)`、`IsSliding (bool)`、`IsOverdrive (bool)`、`Die (trigger)` | 對應 4 組基本狀態動畫：Run、Jump、Slide、Dead。 |
-| **`GroundSystem`** | `BoxCollider2D` | `IsTrigger = false`（靜態地面碰撞線，建議掛於 `GroundSystem` 基準線或各 `GroundChunk`） | 提供穩定無接縫地面承托，避免地板塊拼接縫隙卡住角色。 |
+| **`GroundSystem`** | `BoxCollider2D` | `IsTrigger = false`（**鎖定單一靜態地面碰撞線**，頂緣位於 `groundTopY = -3.0`） | 提供穩定無接縫地面承托，不再於 `GroundChunk` 掛載碰撞體。 |
 | **障礙物本體** | `BoxCollider2D` | `IsTrigger = true`；碰撞箱略小於或緊貼美術輪廓（確保公平手感，見 `2.3` 節風險控制） | 採 Trigger 判定死亡或超頻擊碎，避免產生物理反彈造成畫面抖動。 |
 | **`NearMissSensor`** | `BoxCollider2D` | `IsTrigger = true`；包覆於障礙物外圍安全邊緣 | 主角進入後未撞擊本體且離開時，回報擦身成功（單一障礙以旗標鎖定僅觸發一次）。 |
 
@@ -656,12 +669,12 @@ MainScene
 | :--- | :--- | :--- |
 | **`GameManager`** | `gameRules` (`GameRules`)、`inputReader` (`InputReader`)、`objectPooler` (`ObjectPooler`)、`playerController` (`PlayerController`) | 綁定核心配置與協調主要模組生命週期。 |
 | **`InputReader`** | `inputActions` (`InputActionAsset`) | 綁定 `GameControls.inputactions` 並切換 Preset 1 / 2 Control Scheme。 |
-| **`PlayerController`** | `gameRules` (`GameRules`)、`groundLayer` (`LayerMask`)、`groundCheckPoint` (`Transform`)、`groundCheckSize` (`Vector2`)、`animator` (`Animator`) | 控制物理手感參數、接地盒範圍與動畫同步。 |
+| **`PlayerController`** | `gameRules` (`GameRules`)、`groundLayer` (`LayerMask`)、`groundCheckPoint` (`Transform`)、`groundCheckSize` (`Vector2`)、`obstacleLayer` (`LayerMask`)、`ceilingCheckPoint` (`Transform`)、`ceilingCheckSize` (`Vector2`)、`animator` (`Animator`) | 控制物理手感參數、接地與頭頂 Trigger 防卡範圍及動畫同步。 |
 | **`PlayerCollision`** | `gameRules` (`GameRules`)、`obstacleLayer` (`LayerMask`)、`nearMissLayer` (`LayerMask`)、`overdriveSfxVfx`（`ParticleSystem` 參考） | 處理致命碰撞、擦身旗標防重複計次與超頻結束清障半徑。 |
 | **`ObjectPooler`** | `obsLowPrefab`、`obsHighPrefab`、`obsComboAPrefab`、`groundChunkPrefab`、各池初始預生成數量（`int`） | 編輯器指定預製件與預載數量，避免局內 GC 抖動。 |
-| **`ObstacleSpawner`** | `gameRules` (`GameRules`)、`objectPooler` (`ObjectPooler`)、`spawnPointX` (`float`)、`lowObstacleY` / `highObstacleY` (`float`) | 控制右側螢幕外生成點與高／矮障高度基準。 |
+| **`ObstacleSpawner`** | `gameRules` (`GameRules`)、`objectPooler` (`ObjectPooler`)、`spawnPointX` (`float = 10.5`)、`lowObstacleY` (`float = -2.3`)、`highObstacleY` (`float = -1.0`) | 控制右側螢幕外生成點與高／矮障高度基準。 |
 | **`ParallaxScroller`** | `layers`（背景 Transform 與對應速度倍率 `speedFactor` 陣列）、`tileWidth` (`float`) | 在編輯器調整遠／中／近景視差倍率與無縫循環寬度。 |
-| **`AudioManager`** | `bgmSource` / `sfxSource` (`AudioSource`)、`bgmClip`、`jumpClip`、`slideClip`、`nearMissClip`、`overdriveClip`、`hitClip` | 在 Inspector 指定所有音效資產並統一控制靜音／音量。 |
+| **`AudioManager`** | `bgmSource` / `sfxSource` (`AudioSource`)、`bgmClip`、`jumpClip`、`slideClip`、`nearMissClip`、`overdriveClip`、`smashClip`、`deathClip`、`gameRules` (`GameRules`) | 在 Inspector 指定所有音效資產，區分擊碎與死亡音效並支援暫停降音。 |
 | **`UIManager`** | `panelMainMenu`、`panelReady`、`panelHud`、`panelPaused`、`panelGameOver`（`GameObject`） | 依 `GameState` 切換五大介面顯示狀態。 |
 
 ---
@@ -725,14 +738,14 @@ flowchart TD
 | :--- | :--- | :--- | :--- |
 | **ID** | `DATA-01` | `DATA-02` | `DATA-03` |
 | **名稱** | 唯讀遊戲規則配置 (`GameRules` SO) | 單局執行期狀態容器 (`GameSessionState`) | 本地 Top 3 街機榜單與 `DEV` 基準分 |
-| **描述** | 以 `ScriptableObject` 集中存放全遊戲 25 個平衡性與規則參數，供各系統於執行期唯讀讀取，嚴禁執行期寫回 Asset。 | 獨立存放單局動態執行期數值，負責於進入 `Ready` 時依 `GameRules` 重置初始值，與 `DefaultGameRules.asset` 隔離。 | 以純本機 `PlayerPrefs` 維護降冪排序的前 3 名紀錄；首次無紀錄時預載 `DEV - 1500`，並判斷新成績是否上榜與寫入 3 字元大寫英數縮寫。 |
-| **Input** | Unity Inspector 編輯設定於 `Assets/_Project/Configs/DefaultGameRules.asset` 之參數值。 | `GameRules` 初始值、各系統於 `Playing` 寫入之動態數值更新。 | 結算分數（`int`）、玩家輸入之 3 字元縮寫（未輸入預設 `AAA`）、`GameRules.defaultDevName` / `defaultDevScore`。 |
-| **Output** | 唯讀 `GameRules` 公開欄位實例（速度曲線、跳躍滑行、生成防呆、擦身超頻、計分與 `DEV` 基準分）。 | `elapsedTime`、`currentSpeed`、`score`、`overdriveEnergy`、`overdriveTimer`、`isOverdriveActive`、`nearMissCount` 欄位狀態。 | 排序後長度為 3 之榜單陣列、是否打破紀錄／進入前 3 名旗標（`bool`），持久化寫入 `PlayerPrefs`。 |
+| **描述** | 以 `ScriptableObject` 集中存放全遊戲 31 個平衡性與規則參數，供各系統於執行期唯讀讀取，嚴禁執行期寫回 Asset。 | 獨立存放單局動態執行期數值與 2.4／4.1 節遙測時間戳，負責於進入 `Ready` 時依 `GameRules` 重置初始值，與 `DefaultGameRules.asset` 隔離。 | 以純本機 `PlayerPrefs` 維護降冪排序的前 3 名紀錄；首次無紀錄時預載 `DEV - 5000`、`SYS - 3000`、`BOT - 1500`，上榜即時寫入並僅超越第 1 名時回報 `NEW RECORD!`。 |
+| **Input** | Unity Inspector 編輯設定於 `Assets/_Project/Configs/DefaultGameRules.asset` 之參數值。 | `GameRules` 初始值、各系統於 `Playing` 寫入之動態數值與超頻時間戳更新。 | 結算分數（`int`）、玩家輸入之 3 字元縮寫（未輸入預設 `AAA`）、`GameRules.defaultDevName` / `defaultDevScore`。 |
+| **Output** | 唯讀 `GameRules` 公開欄位實例（速度曲線、跳躍滑行、生成防呆、擦身超頻、計分、音效與 `DEV` 基準分）。 | `elapsedTime`、`currentSpeed`、`score`、`overdriveEnergy`、`overdriveTimer`、`isOverdriveActive`、`nearMissCount`、`overdriveHoldDuration`、`timeSinceOverdriveEnd`。 | 排序後長度為 3 之榜單陣列、是否登頂（`NEW RECORD!`）與是否進前 3 名旗標（`bool`），即時寫入 `PlayerPrefs`。 |
 | **Precondition** | 專案內存在 `Assets/_Project/Configs/DefaultGameRules.asset`。 | `DATA-01` 已載入。 | 無網路連線需求；已取得該局結算整數分數。 |
 | **Dependencies** | 無（`—`） | `DATA-01` | `DATA-01`、`SCORE-01` |
 | **Rule ID** | `GR-01`～`GR-09` | `GR-01`、`GR-02`、`GR-06`、`GR-07`、`GR-08` | `GR-09` |
 | **Script** | `GameRules.cs` | `GameSessionState.cs` | `LocalLeaderboard.cs` |
-| **Acceptance Criteria** | **Given** 專案載入 `DefaultGameRules.asset`，**When** 進入 `Playing` 遊玩並切換至 `GameOver` 再回到 `Ready` 後檢查該 Asset 欄位值，**Then** 25 個參數皆與初始設定完全一致（如 `initialSpeed == 5.0`、`maxOverdriveEnergy == 100.0`、`defaultDevScore == 1500`），無任何執行期數值污染。 | **Given** 上一局結束時 `score > 0`、`nearMissCount >= 1`、`elapsedTime > 10.0`、`currentSpeed > 5.0`，**When** 從 `GameOver` 點擊 Retry 進入 `Ready`，**Then** `elapsedTime == 0`、`score == 0`、`nearMissCount == 0`、`overdriveEnergy == 0`、`overdriveTimer == 0`、`isOverdriveActive == false` 且 `currentSpeed == GameRules.initialSpeed`。 | **Given** 本機 `PlayerPrefs` 為全新未存檔狀態，**When** 首度進入 `MainMenu` 或於 `GameOver` 結算得分 `1000`（`< 1500`），**Then** 榜單顯示第 1 名為 `DEV - 1500` 且不觸發上榜。<br>**Given** 榜單第 3 名低於 `1600`，**When** 結算得分 `1600` 並輸入 `ABC` 後重啟遊戲，**Then** `ABC - 1600` 仍保留於本地 Top 3 降冪榜單中，且過程中無任何網路請求。 |
+| **Acceptance Criteria** | **Given** 專案載入 `DefaultGameRules.asset`，**When** 進入 `Playing` 遊玩並切換至 `GameOver` 再回到 `Ready` 後檢查該 Asset 欄位值，**Then** 31 個參數皆與初始設定完全一致（如 `initialSpeed == 5.0`、`gravityScale == 4.5`、`defaultDevScore == 5000`），無任何執行期數值污染。 | **Given** 上一局結束時 `score > 0`、`nearMissCount >= 1`、`elapsedTime > 10.0`、`currentSpeed > 5.0`，**When** 從 `GameOver` 點擊 Retry 進入 `Ready`，**Then** `elapsedTime == 0`、`score == 0`、`nearMissCount == 0`、`overdriveEnergy == 0`、`overdriveTimer == 0`、`isOverdriveActive == false` 且 `currentSpeed == GameRules.initialSpeed`。 | **Given** 本機 `PlayerPrefs` 為全新未存檔狀態，**When** 首度進入 `MainMenu` 或於 `GameOver` 結算得分 `1000`（`< 1500`），**Then** 榜單顯示 `DEV - 5000`／`SYS - 3000`／`BOT - 1500` 且不上榜、不顯示 `NEW RECORD!`。<br>**Given** 結算得分 `5500`（超越第 1 名）並輸入 `ABC` 後重啟遊戲（即使未點 Retry），**Then** `ABC - 5500` 仍保留於本地 Top 3 榜單第 1 名。 |
 | **Must/Should/Could** | `Must` | `Must` | `Must` |
 
 ---
@@ -743,7 +756,7 @@ flowchart TD
 | :--- | :--- | :--- | :--- |
 | **ID** | `CORE-01` | `CORE-02` | `CORE-03` |
 | **名稱** | 新版輸入封裝與雙鍵位預設切換 (`InputReader`) | 五大遊戲狀態機與防誤觸轉移 (`GameManager`) | 局內經過時間與動態線性速度曲線 |
-| **描述** | 封裝 Unity Input System（`GameControls.inputactions`），管理 `Preset1`／`Preset2` Control Scheme 切換並寫入 `PlayerPrefs`，依當前允許狀態發布動作事件；嚴禁使用舊版 `Input` API。 | 管理 `MainMenu`、`Ready`、`Playing`、`Paused`、`GameOver` 五大狀態轉移與對外事件；控制 `Time.timeScale`（`Paused` 為 `0`，其餘必為 `1`）、Windows `Exit` 與 `GameOver` `restartInputDelay` 防誤觸鎖定。 | 於 `Playing` 狀態累加 `elapsedTime`，並依公式 $v(t) = \min(\text{maxSpeed}, \text{initialSpeed} + \text{acceleration} \times t)$ 計算 `currentSpeed` 寫入 `GameSessionState`。 |
+| **描述** | 封裝 Unity Input System（`GameControls.inputactions`），透過 `System`／`Gameplay` 雙 Action Map 隔離與 `Preset1`（`Keyboard`）／`Preset2`（`Keyboard&Mouse`）切換並寫入 `PlayerPrefs`，發布動作事件；嚴禁使用舊版 `Input` API。 | 管理 `MainMenu`、`Ready`、`Playing`、`Paused`、`GameOver` 五大狀態轉移與對外事件；控制 `Time.timeScale`（`Paused` 為 `0`，其餘必為 `1`）、Windows `Exit` 與 `GameOver` `restartInputDelay` 防誤觸鎖定。 | 於 `Playing` 狀態累加 `elapsedTime`，並依公式 $v(t) = \min(\text{maxSpeed}, \text{initialSpeed} + \text{acceleration} \times t)$ 計算 `currentSpeed` 寫入 `GameSessionState`。 |
 | **Input** | 鍵盤／滑鼠實體輸入（`Jump`、`Slide`、`Overdrive`、`Pause`、`StartGame`）、切換 Preset 指令與目前 `GameState`。 | `InputReader` 事件（`OnStartPressed`、`OnPausePressed`）、UI 按鈕指令（Start、Resume、Menu、Retry、Exit）、`PlayerCollision` 致命碰撞回報。 | `Time.deltaTime`、`GameState`、`GameRules`（`initialSpeed`、`acceleration`、`maxSpeed`）。 |
 | **Output** | C# 事件 `OnStartPressed`、`OnJumpPressed`、`OnJumpReleased`、`OnSlideChanged`、`OnOverdrivePressed`、`OnPausePressed`，以及保存於 `PlayerPrefs` 之 Preset 索引。 | `CurrentState`、`OnStateChanged(GameState)` 事件、`Time.timeScale` 更新與各模組啟停協調。 | 更新後之 `GameSessionState.elapsedTime` 與 `GameSessionState.currentSpeed`。 |
 | **Precondition** | 場景存在 `GameControls.inputactions` 與啟用 `InputSystemUIInputModule` 之 `EventSystem`。 | `DATA-01`、`DATA-02`、`CORE-01` 已就緒。 | 遊戲處於 `Playing` 狀態；`Ready` 時已重置為 `0` 與 `initialSpeed`。 |
@@ -761,14 +774,14 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **ID** | `PLAYER-01` | `PLAYER-02` | `PLAYER-03` | `PLAYER-04` | `PLAYER-05` |
 | **名稱** | 主角 X 軸錨定與地面接地偵測 | 土狼時間跳躍與可變重力控制 | 滑行碰撞縮放與空中速降 | 致命碰撞與單次擦身感應判定 | 手動超頻無敵狀態與結束清障 |
-| **描述** | 將主角水平座標鎖定於 `playerAnchorX`，以 `Ground` LayerMask 偵測接地狀態（含 `coyoteTime` 計時），並同步 `Animator` 之 `IsGrounded` 與待機／跑步狀態。 | 於接地或 `coyoteTime` 內接受跳躍輸入給予 `jumpForce`；上升中途放開按鍵乘以 `jumpCutMultiplier`；下落階段套用 `fallGravityMultiplier`；禁止二段跳與 `Ready` 開跑同幀跳躍。 | 接地按住滑行時依 `slideColliderHeightRatio` 縮減 `BoxCollider2D` 高度並同步下調 `offset.y` 保持腳底貼地；放開且上方無阻擋時復原；滯空按下則以 `-fastFallSpeed` 速降，著地後銜接滑行。 | 透過 Trigger 偵測 `Obstacle` 與 `NearMiss` 圖層：常態撞到障礙立即回報死亡；進入 `NearMissSensor` 且未撞到本體並完整離開時，判定擦身成功並防範同一障礙重複計次。 | 能量達 `100%` 時由玩家手動按鍵啟動超頻：開啟無敵與 `overdriveDuration` 倒數，期間撞障改為擊碎障礙物並維持計分，不可再累積擦身能量；倒數歸零瞬間清除主角半徑 `overdriveClearRadius` 內重疊障礙。 |
+| **描述** | 將主角水平座標鎖定於 `playerAnchorX`，以 `Ground` LayerMask 偵測接地狀態（含 `coyoteTime` 計時），並同步 `Animator` 之 `IsGrounded` 與待機／跑步狀態。 | 於接地或 `coyoteTime` 內接受跳躍輸入給予 `jumpForce`（依 `gravityScale = 4.5` 跳高 `2.22 units`、滯空 `0.585 s`）；上升中途放開按鍵乘以 `jumpCutMultiplier`；下落階段套用 `fallGravityMultiplier`；禁止二段跳與 `Ready` 開跑同幀跳躍。 | 接地按住滑行時依 `slideColliderHeightRatio` 縮減 `BoxCollider2D` 高度（`1.8 → 0.9`）並同步下調 `offset.y` 保持腳底貼地；放開且頭頂 `Obstacle` Trigger 偵測無阻擋時才復原；滯空按下則以 `-fastFallSpeed` 速降，著地後銜接滑行。 | 透過 Trigger 偵測 `Obstacle` 與 `NearMiss` 圖層：常態撞到障礙立即回報死亡；進入 `NearMissSensor` 且未撞到本體並完整離開時，判定擦身成功並防範同一障礙重複計次。 | 能量達 `100%` 時由玩家手動按鍵啟動超頻：開啟無敵與 `overdriveDuration` 倒數，期間撞障改為擊碎障礙物並維持計分，不可再累積擦身能量；倒數歸零瞬間清除主角半徑 `overdriveClearRadius` 內重疊障礙。 |
 | **Input** | `GameRules.playerAnchorX`、`GameRules.coyoteTime`、`GroundCheck` 重疊盒與 `Ground` 圖層。 | `OnJumpPressed`、`OnJumpReleased`、`IsGrounded`、`coyoteTime`、`GameRules` 重力／跳躍參數。 | `OnSlideChanged(bool)`、`IsGrounded`、`GameRules.slideColliderHeightRatio`、`GameRules.fastFallSpeed`。 | `OnTriggerEnter2D` / `OnTriggerExit2D`（Layer `Obstacle`、`NearMiss`）、`isOverdriveActive`、`GameRules.nearMissEnergyGain` / `maxOverdriveEnergy`。 | `OnOverdrivePressed`、`overdriveEnergy`、`GameRules`（`maxOverdriveEnergy`、`overdriveDuration`、`overdriveClearRadius`）。 |
 | **Output** | 主角鎖定 X 座標、`IsGrounded` 狀態、Coyote Time 剩餘時間、`Animator.SetBool("IsGrounded", ...)`。 | `Rigidbody2D.linearVelocity.y` 與 `gravityScale` 調整、`Animator` 跳躍狀態與觸發跳躍事件。 | `BoxCollider2D.size.y` / `offset.y` 調整、`Rigidbody2D.linearVelocity.y` 覆寫、`Animator.SetBool("IsSliding", ...)`。 | 常態死亡通知（切換至 `GameOver`）與 `Die` 動畫觸發；擦身成功時 `nearMissCount + 1` 與 `overdriveEnergy` 增加（上限 `100%`）。 | `isOverdriveActive`、`overdriveTimer`、`overdriveEnergy` 歸零／消耗、障礙物擊碎／清除回池、粒子與 `Animator.SetBool("IsOverdrive", ...)`。 |
 | **Precondition** | 場景存在 `GroundSystem`（Layer `Ground`）；主角掛載 `Rigidbody2D`（`Freeze Rotation Z`）與 `BoxCollider2D`。 | 處於 `Playing` 狀態、非滑行壓低狀態、且處於接地或 `coyoteTime` 內。 | 處於 `Playing` 狀態。 | 處於 `Playing` 狀態。 | 處於 `Playing` 狀態、`isOverdriveActive == false` 且 `overdriveEnergy >= maxOverdriveEnergy`。 |
 | **Dependencies** | `DATA-01`、`CORE-02` | `DATA-01`、`CORE-01`、`CORE-02`、`PLAYER-01` | `DATA-01`、`CORE-01`、`CORE-02`、`PLAYER-01`、`PLAYER-02` | `DATA-01`、`DATA-02`、`CORE-02`、`PLAYER-01`、`PLAYER-03` | `DATA-01`、`DATA-02`、`CORE-01`、`CORE-02`、`PLAYER-04` |
 | **Rule ID** | `GR-01`、`GR-03` | `GR-03` | `GR-03`、`GR-04` | `GR-06` | `GR-06` |
 | **Script** | `PlayerController.cs` | `PlayerController.cs` | `PlayerController.cs` | `PlayerCollision.cs` | `PlayerCollision.cs`、`GameManager.cs` |
-| **Acceptance Criteria** | **Given** 進入 `Ready` 並切換至 `Playing` 持續跑動 `30 s`，**When** 每幀監測 `Player.transform.position.x`，**Then** 始終維持於 `playerAnchorX`（`-5.0`，誤差 `< 0.01 units`）。<br>**Given** 主角站在 `GroundSystem` 上，**When** 觀察 `Animator` 參數 `IsGrounded`，**Then** `IsGrounded == true` 且播放跑步／待機動畫，無旋轉或下沉穿地。 | **Given** 處於 `Ready` 狀態，**When** 按下 `Space` 進入 `Playing`，**Then** 主角貼地開始跑步，`velocity.y == 0` 且不離開地面。<br>**Given** 主角在地面起跳，**When** 分別測試「長按跳躍鍵至最高點」與「起跳 `0.1 s` 後放開按鍵」，**Then** 短跳最大高度明顯低於長跳，且空中再按跳躍鍵不會觸發二段跳。 | **Given** 主角站立接地且碰撞盒底邊貼齊地面，**When** 按住滑行鍵，**Then** `BoxCollider2D.size.y` 變為原本之 `0.5` 倍、碰撞盒底邊世界 Y 座標與地面齊平不浮空，可無傷通過 `Obs_High` 下方，且滑行期間按跳躍鍵不起跳。<br>**Given** 主角處於滯空，**When** 按住滑行鍵，**Then** `velocity.y` 立即覆寫為 `-20.0 units/s` 速降，著地瞬間自動進入滑行。 | **Given** 主角處於 `Playing` 且 `isOverdriveActive == false`，**When** 觸及障礙物本體（`Obstacle`），**Then** 立即觸發 `GameOver`、`Animator` 觸發 `Die` 且世界停止捲動。<br>**Given** 主角通過單一障礙物之 `NearMissSensor` 且未碰觸 `Obstacle` 本體，**When** 離開該感應區（含邊界抖動進出），**Then** `nearMissCount` 僅 `+1`、`overdriveEnergy` 增加 `25.0%`（連續 4 次達 `100.0%`），同一障礙不重複計次。 | **Given** `overdriveEnergy == 75.0%`（未滿），**When** 按下超頻鍵，**Then** 無法啟動，`isOverdriveActive` 維持 `false`。<br>**Given** `overdriveEnergy == 100.0%`，**When** 按下超頻鍵並撞向障礙物，**Then** 進入無敵持續 `5.0 s`、障礙物擊碎回收且不死亡，期間通過 `NearMissSensor` 不再增加能量。<br>**Given** `overdriveTimer` 歸零瞬間主角與障礙重疊（`<= 2.5 units`），**When** 結束超頻，**Then** 重疊障礙即時清除（不額外給分），主角不暴斃。 |
+| **Acceptance Criteria** | **Given** 進入 `Ready` 並切換至 `Playing` 持續跑動 `30 s`，**When** 每幀監測 `Player.transform.position.x`，**Then** 始終維持於 `playerAnchorX`（`-5.0`，誤差 `< 0.01 units`）。<br>**Given** 主角站在 `GroundSystem` 上，**When** 觀察 `Animator` 參數 `IsGrounded`，**Then** `IsGrounded == true` 且播放跑步／待機動畫，無旋轉或下沉穿地。 | **Given** 處於 `Ready` 狀態，**When** 按下 `Space` 進入 `Playing`，**Then** 主角貼地開始跑步，`velocity.y == 0` 且不離開地面。<br>**Given** 主角在地面起跳，**When** 分別測試「長按跳躍鍵至最高點」與「起跳 `0.1 s` 後放開按鍵」，**Then** 短跳最大高度明顯低於長跳，且空中再按跳躍鍵不會觸發二段跳。 | **Given** 主角站立接地且碰撞盒底邊貼齊地面，**When** 按住滑行鍵，**Then** `BoxCollider2D.size.y` 變為 `0.9`、`offset.y = 0.45`，底邊對齊地面不浮空，可無傷通過 `Obs_High` 下方，且於 `Obs_High` 正下方提早放開滑行鍵時維持低姿直到離開後方無阻擋才復原。<br>**Given** 主角處於滯空，**When** 按住滑行鍵，**Then** `velocity.y` 立即覆寫為 `-20.0 units/s` 速降，著地瞬間自動進入滑行。 | **Given** 主角處於 `Playing` 且 `isOverdriveActive == false`，**When** 觸及障礙物本體（`Obstacle`），**Then** 立即觸發 `GameOver`、`Animator` 觸發 `Die` 且世界停止捲動。<br>**Given** 主角通過單一障礙物之 `NearMissSensor` 且未碰觸 `Obstacle` 本體，**When** 離開該感應區（含邊界抖動進出），**Then** `nearMissCount` 僅 `+1`、`overdriveEnergy` 增加 `25.0%`（連續 4 次達 `100.0%`），同一障礙不重複計次。 | **Given** `overdriveEnergy == 75.0%`（未滿），**When** 按下超頻鍵，**Then** 無法啟動，`isOverdriveActive` 維持 `false`。<br>**Given** `overdriveEnergy == 100.0%`，**When** 按下超頻鍵並撞向障礙物，**Then** 進入無敵持續 `5.0 s`、障礙物擊碎回收且不死亡，期間通過 `NearMissSensor` 不再增加能量。<br>**Given** `overdriveTimer` 歸零瞬間主角與障礙重疊（`<= 2.5 units`），**When** 結束超頻，**Then** 重疊障礙即時清除（不額外給分），主角不暴斃。 |
 | **Must/Should/Could** | `Must` | `Must` | `Must` | `Must` | `Must` |
 
 ---
@@ -779,14 +792,14 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- |
 | **ID** | `SPAWN-01` | `SPAWN-02` | `SPAWN-03` | `SCORE-01` |
 | **名稱** | 障礙物與地板物件池管理 (`ObjectPooler`) | 障礙／地板左移與多層視差捲動 | 防死局障礙生成與安全緩衝帶 | 移動距離計分與超頻 2X 倍率 |
-| **描述** | 預生成並管理 `Obs_Low`、`Obs_High`、`Obs_Combo_A` 與 `GroundChunk` 物件池，提供生成、單體回收與進入 `Ready`／`MainMenu` 時之全場障礙清空回收，避免局內 GC 抖動。 | 依 `GameSessionState.currentSpeed` 向 `-X` 方向穩定移動障礙物與 `GroundChunk`，障礙超出螢幕左側邊界自動回池；同步依遠／中／近層級倍率捲動 `ParallaxBackground`。 | 於 `Playing` 依進度計算生成間隔並從 `ObjectPooler` 生成三類障礙，強制檢查 $D_{\text{safe}}(v) = v(t) \times \text{minSafeActionTime} + 1.0$、高接矮額外 $0.3\ \text{s} \times v(t)$ 緩衝、禁止連續超過 3 個同類障礙，並於達 `bufferTriggerCount` 組後強制插入 `safeBufferDuration` 純平地緩衝帶。 | 於 `Playing` 狀態每幀依位移 $\Delta d = v(t) \times \Delta t$ 累加分數（$\Delta \text{Score} = \Delta d \times \text{baseScorePerUnit} \times M$），常態 $M=1$、超頻中 $M=\text{overdriveScoreMultiplier}$，內部浮點累加、顯示取整數。 |
+| **描述** | 預生成並管理 `Obs_Low`、`Obs_High`、`Obs_Combo_A` 與 `GroundChunk` 物件池，提供生成、單體回收與進入 `Ready`／`MainMenu` 時之全場障礙清空回收，避免局內 GC 抖動。 | 依 `GameSessionState.currentSpeed` 向 `-X` 方向穩定移動障礙物與純視覺 `GroundChunk`，障礙超出螢幕左側邊界自動回池；同步依遠／中／近層級倍率捲動 `ParallaxBackground`。 | 於 `Playing` 依階段時間解鎖（`20 s` 高障、`40 s` 組合障）及 $I(t)$ 公式生成三類障礙，扣除前後半寬後強制檢查 $D_{\text{safe}}(v)$、高接矮額外緩衝、禁止連 4 同類單體與連 2 `Obs_Combo_A`，並於每 `bufferTriggerCount` 次生成後強制插入 `safeBufferDuration` 緩衝帶。 | 於 `Playing` 狀態每幀依位移 $\Delta d = v(t) \times \Delta t$ 累加分數（$\Delta \text{Score} = \Delta d \times \text{baseScorePerUnit} \times M$），常態 $M=1$、超頻中 $M=\text{overdriveScoreMultiplier}$，內部浮點累加、顯示取整數。 |
 | **Input** | 預製件參考與預載數量、呼叫端之 `Spawn` / `Despawn` / `RecycleAllObstacles` 請求。 | `GameSessionState.currentSpeed`、`Time.deltaTime`、`GameState`、背景層 `speedFactor` 與 `tileWidth`。 | `GameSessionState.currentSpeed`、`GameState`、`GameRules`（`baseSpawnInterval`、`minSpawnInterval`、`minSafeActionTime`、`bufferTriggerCount`、`safeBufferDuration`）。 | `GameSessionState.currentSpeed`、`Time.deltaTime`、`isOverdriveActive`、`GameRules`（`baseScorePerUnit`、`overdriveScoreMultiplier`）。 |
 | **Output** | 啟用並重置位置與內部狀態（含 `NearMissSensor` 單次旗標重置）的池化物件實例。 | 障礙與地板 `-v(t) * dt` 位移、越界障礙呼叫 `ObjectPooler.Despawn`、視差背景無縫循環位移。 | 於 `spawnPointX` 正確生成並定位之 `Obs_Low` / `Obs_High` / `Obs_Combo_A` 序列與無障礙緩衝區間。 | 更新後之 `GameSessionState.score`（整數顯示值與分數更新事件）。 |
 | **Precondition** | `MainScene` 存在 `ObjectPooler` 並綁定四類 Prefab。 | 處於 `Playing` 狀態時才推進；`Ready`、`Paused`、`GameOver` 時捲動速度為 `0`。 | 處於 `Playing` 狀態；`SPAWN-01` 與 `SPAWN-02` 運作正常。 | 處於 `Playing` 狀態。 |
 | **Dependencies** | `CORE-02` | `DATA-01`、`DATA-02`、`CORE-02`、`CORE-03`、`SPAWN-01` | `DATA-01`、`DATA-02`、`CORE-02`、`CORE-03`、`SPAWN-01`、`SPAWN-02` | `DATA-01`、`DATA-02`、`CORE-02`、`CORE-03`、`PLAYER-05` |
 | **Rule ID** | `GR-05`、`GR-08` | `GR-01`、`GR-02` | `GR-05` | `GR-07` |
 | **Script** | `ObjectPooler.cs` | `ObstacleMover.cs`、`ParallaxScroller.cs` | `ObstacleSpawner.cs` | `GameManager.cs`、`GameSessionState.cs` |
-| **Acceptance Criteria** | **Given** 遊戲在 `Playing` 生成數個障礙物後死亡並點擊 Retry 進入 `Ready`，**When** 檢查場景中所有障礙物物件，**Then** 場上活躍障礙數量為 `0`（全數回收至池中），且再次生成之舊障礙物可正常觸發擦身判定（無殘留鎖定旗標）。 | **Given** 處於 `Playing` 且 `currentSpeed == 5.0 units/s`，**When** 經過 `1.0 s`，**Then** 場上障礙物 X 座標精確左移 `5.0 units`，離開左側回收邊界後自動停用回池；切換至 `Paused` 或 `GameOver` 後障礙物與視差背景完全靜止。 | **Given** 處於 `Playing` 並進入最高速 `10.0 units/s` 區段，**When** 連續生成障礙，**Then** 任兩相鄰障礙邊緣淨空距離皆 $\ge 10.0\ \text{units}$，若為 `Obs_High` 接 `Obs_Low` 則額外包含 $\ge 3.0\ \text{units}$ 緩衝，且無連續 4 個同類型障礙。<br>**Given** 累計生成達 `8` 組障礙，**When** 觸發緩衝帶機制，**Then** 接下來 `2.50 s` 內不生成任何障礙物。 | **Given** `v(t) == 5.0 units/s`、`baseScorePerUnit == 10.0` 且 `isOverdriveActive == false`，**When** 運行 `2.0 s`（前進 `10.0 units`），**Then** 分數增量約為 `100` 分；相同條件開啟超頻運行 `2.0 s`，**Then** 分數增量約為 `200` 分。<br>**Given** 進入 `Paused` 或 `GameOver`，**When** 經過任意秒數，**Then** 分數鎖定不再上升。 |
+| **Acceptance Criteria** | **Given** 遊戲在 `Playing` 生成數個障礙物後死亡並點擊 Retry 進入 `Ready`，**When** 檢查場景中所有障礙物物件，**Then** 場上活躍障礙數量為 `0`（全數回收至池中），且再次生成之舊障礙物可正常觸發擦身判定（無殘留鎖定旗標）。 | **Given** 處於 `Playing` 且 `currentSpeed == 5.0 units/s`，**When** 經過 `1.0 s`，**Then** 場上障礙物 X 座標精確左移 `5.0 units`，離開左側回收邊界後自動停用回池；切換至 `Paused` 或 `GameOver` 後障礙物與視差背景完全靜止。 | **Given** 處於 `Playing` 並進入最高速 `10.0 units/s` 區段，**When** 連續生成障礙，**Then** 任兩相鄰障礙邊緣淨空距離皆 $\ge 10.0\ \text{units}$，若為 `Obs_High` 接 `Obs_Low` 則額外包含 $\ge 3.0\ \text{units}$ 緩衝，無連 4 同類單體且無連 2 `Obs_Combo_A`。<br>**Given** 累計生成達 `8` 組障礙，**When** 觸發緩衝帶機制，**Then** 接下來 `2.50 s` 內不生成任何障礙物。 | **Given** `v(t) == 5.0 units/s`、`baseScorePerUnit == 10.0` 且 `isOverdriveActive == false`，**When** 運行 `2.0 s`（前進 `10.0 units`），**Then** 分數增量約為 `100` 分；相同條件開啟超頻運行 `2.0 s`，**Then** 分數增量約為 `200` 分。<br>**Given** 進入 `Paused` 或 `GameOver`，**When** 經過任意秒數，**Then** 分數鎖定不再上升。 |
 | **Must/Should/Could** | `Must` | `Must` | `Must` | `Must` |
 
 ---
@@ -797,14 +810,14 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **ID** | `UI-01` | `UI-02` | `UI-03` | `AUDIO-01` | `TEST-01` |
 | **名稱** | 五大面板切換、按鍵切換 UI 與 WebGL 退出隱藏 | 遊玩中 HUD 即時數據與超頻提示 | 結算數據面板、3 字元輸入與防誤觸重玩 | BGM 與跳躍／滑行／擦身／超頻／撞擊 SFX | Gizmos 判定框檢視與防死局自動跑測工具 |
-| **描述** | 集中依 `GameState` 顯示／隱藏五大 UI Panel，實作 `MainMenu`（開始、Preset 切換、Top 3 顯示與 WebGL 自動隱藏 Exit）、`Ready`（按鍵圖示與閃爍提示）與 `Paused`（Resume、Menu 按鈕）。 | 於 `Playing` 期間即時更新 `Panel_HUD` 之整數分數、超頻能量條百分比、滿格可啟動提示，以及超頻啟動後之 `2X` 倍率標示與剩餘倒數時間。 | 進入 `GameOver` 時顯示本局分數、存活時間與擦身次數；若上榜則顯示 `NEW RECORD!` 標章並開放輸入 3 個大寫英數縮寫寫入 `LocalLeaderboard`；待過 `restartInputDelay` 後啟用 Retry 與 Menu 互動。 | 訂閱 `GameManager` 與主角動作／判定事件，集中透過 `AudioManager` 播放背景音樂（於 `Paused` 降音或暫停）與五類核心音效（跳躍、滑行、擦身、超頻啟動、撞擊死亡）。 | 於 Scene 視圖繪製主角接地盒、致命 Hitbox、擦身 `NearMissSensor` 及超頻清障半徑 `overdriveClearRadius` 之 Gizmos 輔助線；並支援最高速 `10.0 units/s` 無敵狀態自動跑測 3 分鐘，驗證所有障礙間距與緩衝帶符合 `GR-05`。 |
+| **描述** | 集中依 `GameState` 顯示／隱藏五大 UI Panel（`Paused` 採疊加顯示 `Panel_Paused` 並保留靜態 `Panel_HUD`），實作 `MainMenu`、`Ready`（含極簡 1 行擦身／超頻引導）與 `Paused`。 | 於 `Playing` 期間即時更新 `Panel_HUD` 之整數分數、超頻能量條百分比、滿格可啟動提示，以及超頻啟動後之 `2X` 倍率標示與剩餘倒數時間。 | 進入 `GameOver` 時顯示本局分數、存活時間與擦身次數；若超越第 1 名則顯示 `NEW RECORD!`，進前 3 名即時寫入預設 `"AAA"` 並開放輸入 3 個大寫英數縮寫即時更新；待過 `restartInputDelay` 後啟用 Retry 與 Menu 互動。 | 訂閱 `GameManager` 與主角動作／判定事件，集中透過 `AudioManager` 播放背景音樂（於 `Paused` 將 `bgmSource.volume` 調降為 `0.25` 倍）與六類音效（跳躍、滑行、擦身、超頻啟動、超頻擊碎 `smashClip`、死亡撞擊 `deathClip`）。 | 於 Scene 視圖繪製主角接地盒、頭頂防卡盒、致命 Hitbox、擦身 `NearMissSensor` 及 `overdriveClearRadius` Gizmos；支援 `10.0 units/s` 無敵自動跑測 3 分鐘驗證 `GR-05`，並輸出 `2.4`／`4.1` 遙測 Log。 |
 | **Input** | `GameManager.OnStateChanged`、`LocalLeaderboard` 讀出之榜單、UI 按鈕點擊事件。 | `GameSessionState`（`score`、`overdriveEnergy`、`overdriveTimer`、`isOverdriveActive`）、`GameRules.maxOverdriveEnergy`。 | `GameSessionState` 結算數據、`LocalLeaderboard` 排行與上榜結果、`GameRules.restartInputDelay`、玩家輸入 3 字元與按鈕點擊。 | 狀態變更、跳躍、滑行、擦身、超頻啟動、死亡事件與對應 `AudioClip`。 | `PlayerController` / `PlayerCollision` / `ObstacleSpawner` 之參數與執行期生成事件（以及測試模式旗標）。 |
 | **Output** | 五大面板（`Panel_MainMenu`、`Panel_Ready`、`Panel_HUD`、`Panel_Paused`、`Panel_GameOver`）之啟閉切換、UI 指令回傳。 | `Panel_HUD` 上 `TextMeshPro` 文字與進度條填滿比例、滿格／`2X` 狀態視覺切換。 | 結算資訊呈現、`NEW RECORD!` 顯示、寫入 `LocalLeaderboard`、觸發 Retry / Menu 狀態請求。 | `bgmSource` 與 `sfxSource`（`AudioSource`）音訊輸出控制。 | Unity Scene Gizmos 視覺框線；自動跑測期間之最小障礙淨空距離、高接矮額外緩衝、連 3 同類檢查與緩衝帶間隔驗證報告（Console Log）。 |
 | **Precondition** | `MainCanvas` 下存在對應五個面板與 `InputSystemUIInputModule`。 | `Panel_HUD` 為開啟狀態。 | 進入 `GameOver` 狀態。 | `AudioManager` 已於 Inspector 綁定 `AudioSource` 與音效 Clip。 | 上述核心與生成腳本已掛載於 `MainScene`。 |
 | **Dependencies** | `CORE-01`、`CORE-02`、`DATA-03` | `DATA-01`、`DATA-02`、`CORE-02`、`PLAYER-05`、`SCORE-01`、`UI-01` | `DATA-01`、`DATA-02`、`CORE-02`、`PLAYER-04`、`SCORE-01`、`DATA-03`、`UI-01` | `CORE-02`、`PLAYER-02`、`PLAYER-03`、`PLAYER-04`、`PLAYER-05` | `DATA-01`、`DATA-02`、`CORE-02`、`PLAYER-01`、`PLAYER-04`、`PLAYER-05`、`SPAWN-03`、`SCORE-01` |
 | **Rule ID** | `GR-08`、`GR-09` | `GR-06`、`GR-07` | `GR-08`、`GR-09` | `GR-06`、`GR-08` | `GR-05`、`GR-06` |
-| **Script** | `UIManager.cs`、`MainMenuUI.cs`、`ReadyUI.cs`、`PausedUI.cs` | `HudUI.cs` | `GameOverUI.cs` | `AudioManager.cs` | 既有 `PlayerController.cs`、`PlayerCollision.cs`、`ObstacleSpawner.cs` 之 `OnDrawGizmos`（選配 Editor/QA 驗證腳本待定） |
-| **Acceptance Criteria** | **Given** 遊戲依序切換 `MainMenu → Ready → Playing → Paused → MainMenu`，**When** 每次狀態改變檢視 `MainCanvas` 子物件啟用狀態，**Then** 僅當前狀態對應面板處於 Active 狀態。<br>**Given** 以 WebGL 平台建置運行（`UNITY_WEBGL`），**When** 開啟 `MainMenu`，**Then** Exit 按鈕不可見且不可點擊；於 Windows 執行檔則顯示 Exit 按鈕且點擊可關閉程式。 | **Given** 處於 `Playing` 狀態，**When** 完成 4 次擦身使能量達 `100%` 並按下超頻鍵，**Then** 能量條依序增長至 `100%` 並顯示滿格可開啟提示；啟動後 HUD 立即顯示 `2X` 標示與 `5.0 s` 倒數遞減，結束時回復常態顯示。 | **Given** 玩家存活 `32.5 s`、擦身 `4` 次並取得破紀錄分數 `1800` 進入 `GameOver`，**When** 經過 `0.3 s` 後檢視結算面板，**Then** 畫面顯示分數 `1800`、存活時間與擦身數 `4`，顯示 `NEW RECORD!` 並允許輸入 3 字元縮寫，Retry 按鈕於 `0.3 s` 後才可觸發。 | **Given** `AudioManager` 已綁定所有音訊資產，**When** 於 `Playing` 分別觸發跳躍、滑行、擦身、開啟超頻與死亡碰撞，**Then** 每次動作皆即時觸發對應 SFX 播放且無明顯卡頓；切換至 `Paused` 時 BGM 暫停或明顯降音，恢復 `Playing` 時正常續播。 | **Given** 於 Unity Editor 開啟 Scene Gizmos 並進入 Play 模式，**When** 主角執行跳躍、滑行與超頻，**Then** Scene 視圖可清楚觀察到接地盒、縮放後之致命碰撞箱、外圍 `NearMissSensor` 及 `2.5 units` 超頻清障圓範圍。<br>**Given** 啟動 `10.0 units/s` 無敵自動跑測連續 `180 s`，**When** 檢查輸出驗證紀錄，**Then** 所有相鄰障礙淨空皆 $\ge 10.0\ \text{units}$、高接矮額外緩衝皆 $\ge 3.0\ \text{units}$、無連續超過 3 個同類障礙且每 8 組後出現 `2.50 s` 緩衝帶（失敗次數為 `0`）。 |
+| **Script** | `UIManager.cs`、`MainMenuUI.cs`、`ReadyUI.cs`、`PausedUI.cs` | `HudUI.cs` | `GameOverUI.cs` | `AudioManager.cs` | `PlayerController.cs`、`PlayerCollision.cs`、`ObstacleSpawner.cs` 之 `OnDrawGizmos` ＋ `AntiDeadlockAutoRunner.cs`／`PlaytestTelemetryLogger.cs` |
+| **Acceptance Criteria** | **Given** 遊戲依序切換 `MainMenu → Ready → Playing → Paused → MainMenu`，**When** 每次狀態改變檢視 `MainCanvas` 子物件啟用狀態，**Then** `MainMenu`/`Ready`/`Playing` 僅對應面板 Active，`Paused` 時 `Panel_Paused` 與靜態 `Panel_HUD` 同時 Active，返回 `MainMenu` 時兩者皆關閉。<br>**Given** 以 WebGL 平台建置運行（`UNITY_WEBGL`），**When** 開啟 `MainMenu`，**Then** Exit 按鈕不可見且不可點擊；於 Windows 執行檔則顯示 Exit 按鈕且點擊可關閉程式。 | **Given** 處於 `Playing` 狀態，**When** 完成 4 次擦身使能量達 `100%` 並按下超頻鍵，**Then** 能量條依序增長至 `100%` 並顯示滿格可開啟提示；啟動後 HUD 立即顯示 `2X` 標示與 `5.0 s` 倒數遞減，結束時回復常態顯示。 | **Given** 玩家存活 `65.0 s`、擦身 `4` 次並取得刷新第 1 名分數 `5500` 進入 `GameOver`，**When** 經過 `0.3 s` 後檢視結算面板，**Then** 畫面顯示分數 `5500`、存活時間與擦身數 `4`，顯示 `NEW RECORD!` 並允許輸入 3 字元縮寫即時存檔，Retry 按鈕於 `0.3 s` 後才可觸發。 | **Given** `AudioManager` 已綁定所有音訊資產，**When** 於 `Playing` 分別觸發跳躍、滑行、擦身、開啟超頻、超頻擊碎與死亡撞擊，**Then** 皆即時播放對應 SFX 且擊碎與死亡音效不同；切換至 `Paused` 時 `bgmSource.volume` 降為 `0.25` 倍，恢復 `Playing` 時還原 `1.0`。 | **Given** 於 Unity Editor 開啟 Scene Gizmos 並進入 Play 模式，**When** 主角執行跳躍、滑行與超頻，**Then** Scene 視圖清楚繪製接地盒、頭頂防卡盒、縮放後致命碰撞箱、外圍 `NearMissSensor` 及 `2.5 units` 超頻清障圓。<br>**Given** 啟動 `10.0 units/s` 無敵自動跑測連續 `180 s`，**When** 檢查輸出驗證紀錄，**Then** 所有相鄰障礙邊緣淨空皆 $\ge 10.0\ \text{units}$、高接矮皆 $\ge 13.0\ \text{units}$、無連 4 單體／連 2 組合障且每 8 組出現 `2.50 s` 緩衝帶（失敗次數為 `0`）。 |
 | **Must/Should/Could** | `Must` | `Must` | `Must` | `Must` | `Should` |
 
 ---
@@ -826,13 +839,13 @@ flowchart TD
 
 | Test ID | Feature ID | 測試目的（含測試類別） | 前置條件 | 操作步驟 | 預期結果 | 實際結果 | Pass/Fail/Not Run | 錯誤說明 | 證據 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
-| **`TC-EM-01`** | `DATA-01` | **[正常]** 驗證 `DefaultGameRules.asset` 25 個預設參數值與第 6.3 節規格一致且具備唯讀資產屬性 | 專案已載入 `Assets/_Project/Configs/DefaultGameRules.asset`。 | 1. 在 EditMode 載入 `DefaultGameRules.asset`。<br>2. 逐一讀取 25 個欄位數值並比對第 6.3 節規格。 | `playerAnchorX == -5.0f`、`initialSpeed == 5.0f`、`maxSpeed == 10.0f`、`maxOverdriveEnergy == 100.0f`、`defaultDevName == "DEV"`、`defaultDevScore == 1500` 等 25 欄位完全吻合且無空字串或負值異常。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
+| **`TC-EM-01`** | `DATA-01` | **[正常]** 驗證 `DefaultGameRules.asset` 31 個預設參數值與第 6.3 節規格一致且具備唯讀資產屬性 | 專案已載入 `Assets/_Project/Configs/DefaultGameRules.asset`。 | 1. 在 EditMode 載入 `DefaultGameRules.asset`。<br>2. 逐一讀取 31 個欄位數值並比對第 6.3 節規格。 | `playerAnchorX == -5.0f`、`gravityScale == 4.5f`、`pausedBgmVolumeRatio == 0.25f`、`defaultDevName == "DEV"`、`defaultDevScore == 5000` 等 31 欄位完全吻合且無空字串或異常值。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
 | **`TC-EM-02`** | `DATA-02` | **[正常 / 狀態重置]** 驗證 `GameSessionState` 初始化與重置後數值完全隔離 `GameRules` | 已載入 `GameRules` 實例。 | 1. 建立 `GameSessionState` 並寫入非零測試值（`score = 500`、`nearMissCount = 3`、`overdriveEnergy = 100`、`isOverdriveActive = true`、`currentSpeed = 9.0`）。<br>2. 呼叫 `Reset(gameRules)`。 | `elapsedTime == 0f`、`score == 0f`、`nearMissCount == 0`、`overdriveEnergy == 0f`、`overdriveTimer == 0f`、`isOverdriveActive == false`、`currentSpeed == gameRules.initialSpeed`；且 `gameRules` 原值不變。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
 | **`TC-EM-03`** | `CORE-03` | **[正常 / 邊界]** 驗證動態線性速度曲線 $v(t) = \min(\text{maxSpeed}, \text{initialSpeed} + \text{acceleration} \times t)$ 與上限截斷邊界 | `initialSpeed = 5.0`、`acceleration = 0.05`、`maxSpeed = 10.0`。 | 1. 分別代入 `t = 0f`、`t = 40f`、`t = 100f`、`t = 120f` 與異常邊界 `t = -1f` 計算速度。 | `t = 0` 時為 `5.0`；`t = 40` 時為 `7.0`；`t = 100` 時為 `10.0`；`t = 120` 時截斷維持 `10.0`；`t < 0` 時保護夾緊為 `5.0`（誤差 `< 0.001`）。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
 | **`TC-EM-04`** | `SCORE-01` | **[正常 / 邊界]** 驗證距離計分公式與 2X 超頻倍率及小數截斷顯示 | `baseScorePerUnit = 10.0`、`overdriveScoreMultiplier = 2.0`。 | 1. 以 `currentSpeed = 5.0`、`dt = 2.0`、`isOverdriveActive = false` 計算累加分數。<br>2. 以相同速度與時間、`isOverdriveActive = true` 再計算一次。<br>3. 測試極小幀時間 `dt = 0.016f` 連續累加 100 幀。 | 常態增量精確為 `100.0`（顯示 `100`）；超頻增量精確為 `200.0`（顯示 `200`）；微幅浮點累加不遺失精準度。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
-| **`TC-EM-05`** | `DATA-03` | **[正常 / 邊界]** 驗證 `LocalLeaderboard` 預設 `DEV - 1500`、Top 3 降冪排序與上榜邊界 | 測試前先清除相關 `PlayerPrefs` 鍵值。 | 1. 讀取空榜單。<br>2. 依序提交分數 `1000`（低於 `1500`）、`1500`（等於第 1 名邊界）、`1600`、`1800`、`1700`。<br>3. 重新實例化 `LocalLeaderboard` 讀取 `PlayerPrefs`。 | 空榜單預載 `DEV - 1500`；有空位時依降冪補齊 3 筆，滿 3 筆後低於或等於第 3 名不上榜，高於第 3 名則擠下末位並持久化保留前 3 名降冪排序。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
-| **`TC-EM-06`** | `DATA-03` | **[無效輸入]** 驗證排行榜 3 字元姓名縮寫對空字串、超長字串與小寫／特殊字元之防呆處理 | 已達成上榜分數條件，準備寫入 `LocalLeaderboard`。 | 1. 分別傳入 `""`（空字串）、`"ab"`、`"ABCD12"`、`"a!1"`。 | 空字串或無效字元自動補齊／回退為 `"AAA"`；小寫轉大寫（依規則為 3 個英數大寫字元）；超長字串截斷為前 3 碼且不拋例外。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
-| **`TC-EM-07`** | `SPAWN-03` | **[邊界 / 整合邏輯]** 驗證 `GR-05` 最小安全距離公式、高接矮額外緩衝與防連 3 同類邏輯 | 使用 `GameRules` 預設參數（`minSafeActionTime = 0.90`、`bufferTriggerCount = 8`、`safeBufferDuration = 2.50`）。 | 1. 於 `v = 10.0` 計算並驗證生成器間隔修正函式對 `Obs_Low → Obs_Low`、`Obs_High → Obs_Low` 的輸出距離。<br>2. 連續抽取 1,000 次生成序列檢查同類型連擊與緩衝帶觸發次數。 | 一般相鄰淨空皆 $\ge 10.0\ \text{units}$；`Obs_High → Obs_Low` 淨空皆 $\ge 13.0\ \text{units}$；連續同類障礙長度永遠 $\le 3$；每滿 8 組必觸發一次 `2.50 s` 緩衝帶。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
+| **`TC-EM-05`** | `DATA-03` | **[正常 / 邊界]** 驗證 `LocalLeaderboard` 預設 3 筆基準榜單（`DEV - 5000`、`SYS - 3000`、`BOT - 1500`）、Top 3 降冪排序、登頂 `NEW RECORD!` 與即時存檔 | 測試前先清除相關 `PlayerPrefs` 鍵值。 | 1. 讀取空榜單。<br>2. 依序提交分數 `1000`（未上榜）、`1500`（等於第 3 名邊界）、`2000`（第 3 名）、`5500`（登頂第 1 名）。<br>3. 重新實例化 `LocalLeaderboard` 讀取 `PlayerPrefs`。 | 空榜單預載 `DEV - 5000`、`SYS - 3000`、`BOT - 1500`；`1000` 與 `1500` 不上榜；`2000` 上榜第 3 名但不標示 `NEW RECORD!`；`5500` 登頂第 1 名並標示 `NEW RECORD!`，重讀後仍保留降冪前 3 名。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
+| **`TC-EM-06`** | `DATA-03` | **[無效輸入]** 驗證排行榜 3 字元姓名縮寫對空字串、超長字串與小寫／特殊字元之防呆處理 | 已達成上榜分數條件，準備寫入 `LocalLeaderboard`。 | 1. 分別傳入 `""`（空字串）、`"ab"`、`"ABCD12"`、`"a!1"`。 | 空字串或全無效字元回退為 `"AAA"`；小寫轉大寫且非英數字元替換或過濾後補足 3 碼；超長字串截斷為前 3 碼且不拋例外。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
+| **`TC-EM-07`** | `SPAWN-03` | **[邊界 / 整合邏輯]** 驗證 `GR-05` $I(t)$ 公式、邊緣淨空扣除前後半寬、階段解鎖、防連 4 單體／連 2 組合與緩衝帶 | 使用 `GameRules` 預設參數（含 `highObstacleUnlockTime = 20`、`comboObstacleUnlockTime = 40`）。 | 1. 分別驗證 $t=0,20,40,60,80,100$ 之 $I(t)$ 輸出。<br>2. 於 `v = 10.0` 驗證 `Obs_Combo_A → Obs_Low` 及 `Obs_High → Obs_Low` 扣除半寬後之邊緣淨空。<br>3. 連續抽取 1,000 次生成序列檢查解鎖與連擊限制。 | $I(t)$ 精確等於 `2.20, 1.90, 1.65, 1.45, 1.30, 1.20`；一般邊緣淨空 $\ge 10.0$、高接矮 $\ge 13.0$；`t < 20s` 僅矮障、`t < 40s` 無組合障；無連 4 同類單體與連 2 `Obs_Combo_A`；每 8 次 `Spawn` 必觸發 `2.50 s` 緩衝帶。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
 
 ---
 
@@ -842,15 +855,15 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
 | **`TC-PM-01`** | `CORE-02` | **[狀態轉移]** 驗證五大狀態機合法轉移路徑與 `Time.timeScale` 控制 | `MainScene` 已載入，初始為 `MainMenu`。 | 1. 點擊 `Start` 進 `Ready`。<br>2. 按 `Space` 進 `Playing`。<br>3. 按 `ESC` 進 `Paused`，檢查 `Time.timeScale`。<br>4. 點擊 `Resume` 回 `Playing`，再按 `ESC` 進 `Paused` 後點擊 `Menu` 回 `MainMenu`。 | 狀態依序正確轉移為 `MainMenu → Ready → Playing → Paused → Playing → Paused → MainMenu`；`Paused` 期間 `Time.timeScale == 0.0f`，離開 `Paused` 至 `Playing` 與 `MainMenu` 皆立即還原為 `1.0f`。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
 | **`TC-PM-02`** | `CORE-02` | **[無效輸入 / 邊界]** 驗證非遊玩態按 `ESC` 無效，以及 `GameOver` 在 `restartInputDelay`（`0.3 s`）內防誤觸 | 已載入 `MainScene` 並使用 `InputTestFixture` 模擬輸入。 | 1. 分別於 `MainMenu`、`Ready`、`GameOver` 狀態送出 `ESC`。<br>2. 觸發碰撞進入 `GameOver`，於 `0.15 s` 時呼叫／點擊 Retry，等待超過 `0.35 s` 後再次觸發 Retry。 | 非 `Playing` 狀態按 `ESC` 不會轉入 `Paused`；`0.15 s` 時 Retry 無效（維持 `GameOver`）；`0.35 s` 後 Retry 成功進入 `Ready`。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
-| **`TC-PM-03`** | `CORE-01`、`PLAYER-02` | **[狀態轉移 / 邊界]** 驗證 `Ready` 按下 `Space` 僅啟動遊戲且該次按鍵不觸發跳躍 | 遊戲處於 `Ready`，主角貼地於 `playerAnchorX`。 | 1. 透過 `InputTestFixture` 按下 `Space`。<br>2. 連續推進 10 個 `FixedUpdate` 幀，檢查 `CurrentState` 與 `Player` 的 Y 速度及位置。 | 狀態轉為 `Playing`；該 10 幀內 `Rigidbody2D.linearVelocity.y == 0` 且主角持續貼地，`OnJumpPressed` 未因開跑按鍵被誤觸。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
-| **`TC-PM-04`** | `CORE-01` | **[正常 / 持久化]** 驗證 `InputReader` 雙鍵位預設（`Preset1` / `Preset2`）切換、輸入事件發布與重新載入保留 | `MainScene` 處於 `MainMenu`，`PlayerPrefs` 已重置。 | 1. 切換至 `Preset2`，進入 `Playing` 後模擬滑鼠左鍵點擊與右鍵按住。<br>2. 重新載入場景／`InputReader`，檢查目前啟用 Preset 與事件觸發。 | `Preset2` 下左鍵觸發 `OnJumpPressed`、右鍵觸發 `OnSlideChanged(true)`；重載後仍自動套用 `Preset2`（寫入 `PlayerPrefs`）。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
+| **`TC-PM-03`** | `CORE-01`、`PLAYER-02` | **[狀態轉移 / 邊界]** 驗證 `Ready` 按下 `Space` 僅啟動遊戲（雙 Action Map 隔離）且該次按鍵不觸發跳躍 | 遊戲處於 `Ready`，僅啟用 `System` Map，主角貼地於 `playerAnchorX`。 | 1. 透過 `InputTestFixture` 按下 `Space`。<br>2. 連續推進 10 個 `FixedUpdate` 幀，檢查 `CurrentState`、`Gameplay` Map 啟用時機與 `Player` Y 速度。 | 狀態轉為 `Playing`；下一幀才啟用 `Gameplay` Map；該 10 幀內 `Rigidbody2D.linearVelocity.y == 0` 且主角持續貼地，`OnJumpPressed` 未被誤觸。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
+| **`TC-PM-04`** | `CORE-01` | **[正常 / 持久化]** 驗證 `InputReader` 雙鍵位預設（`Preset1` `Keyboard` / `Preset2` `Keyboard&Mouse`）切換與重新載入保留 | `MainScene` 處於 `MainMenu`，`PlayerPrefs` 已重置。 | 1. 切換至 `Preset2`，進入 `Playing` 後模擬滑鼠左鍵、右鍵與鍵盤 `ESC`／`Shift`。<br>2. 重新載入場景／`InputReader`，檢查目前啟用 Preset 與事件觸發。 | `Preset2` 下左鍵觸發 `OnJumpPressed`、右鍵觸發 `OnSlideChanged(true)` 且 `ESC`/`Shift` 同時有效；重載後仍自動套用 `Preset2`。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
 | **`TC-PM-05`** | `PLAYER-01`、`PLAYER-02` | **[正常 / 邊界 / 無效輸入]** 驗證主角 X 軸鎖定、短／長跳高度差、土狼時間與禁止二段跳 | 處於 `Playing`，主角接地於 `playerAnchorX = -5.0`。 | 1. 無障礙跑動 `30 s` 抽樣檢查 X 座標。<br>2. 比較「長按跳躍鍵至頂點」與「起跳 `0.1 s` 放開」之最高 Y 值。<br>3. 滯空最高點再按跳躍鍵。<br>4. 模擬離地 `0.05 s`（`< coyoteTime 0.08 s`）時按跳躍鍵。 | 全程 X 座標維持 `-5.0 ± 0.01`；短跳最高點明顯低於長跳；空中再按跳躍鍵無二次上升速度；`0.05 s` 土狼時間內可成功起跳。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
-| **`TC-PM-06`** | `PLAYER-03` | **[正常 / 邊界 / 無效輸入]** 驗證滑行碰撞箱底邊對齊縮放、滑行禁跳與空中速降銜接滑行 | 處於 `Playing`，場上有 `GroundSystem` 與 `Obs_High`。 | 1. 接地按住滑行鍵，記錄 `BoxCollider2D.size.y` 與底邊世界 Y 座標，並嘗試按跳躍鍵。<br>2. 讓主角通過 `Obs_High` 下方。<br>3. 起跳至空中後按住滑行鍵直到著地。 | 滑行時 `size.y` 縮為 `0.5` 倍且底邊世界 Y 座標與站立時一致（誤差 `< 0.01`）；滑行中按跳躍不起跳；可無傷通過 `Obs_High`；空中按滑行立即以 `-20.0 units/s` 下落並著地銜接滑行。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
+| **`TC-PM-06`** | `PLAYER-03` | **[正常 / 邊界 / 無效輸入]** 驗證滑行碰撞箱底邊對齊、Trigger 頭頂防卡起身、滑行禁跳與空中速降銜接滑行 | 處於 `Playing`，場上有 `GroundSystem` 與 `Obs_High`（`IsTrigger = true`）。 | 1. 接地按住滑行鍵，記錄 `BoxCollider2D.size.y` 與底邊世界 Y 座標，並嘗試按跳躍鍵。<br>2. 主角進入 `Obs_High` 正下方時提早放開滑行鍵，直到離開障礙後方。<br>3. 起跳至空中後按住滑行鍵直到著地。 | 滑行時 `size.y == 0.9`、`offset.y == 0.45`，底邊對齊地面；滑行中按跳躍不起跳；在 `Obs_High` 正下方鬆開滑行鍵仍維持低姿不撞死，離開後自動復原至 `1.8`；空中按滑行以 `-20.0 units/s` 下落並銜接滑行。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
 | **`TC-PM-07`** | `PLAYER-04` | **[正常 / 邊界]** 驗證常態撞障即死與 `NearMissSensor` 單次防重複計次及能量上限 | 處於 `Playing`，`isOverdriveActive == false`。 | 1. 讓單一 `Obs_Low` 通過主角並刻意使其在 `NearMissSensor` 邊緣重疊進出兩次且不碰本體。<br>2. 連續通過 5 個障礙並各觸發 1 次擦身。<br>3. 最後讓主角碰觸 `Obs_Low` 本體。 | 單一障礙多次進出感應框僅使 `nearMissCount` 加 `1`；第 4 次達 `overdriveEnergy == 100.0%`，第 5 次仍夾緊於 `100.0%`；碰觸本體瞬間立即轉為 `GameOver`。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
 | **`TC-PM-08`** | `PLAYER-05` | **[無效輸入 / 正常 / 邊界]** 驗證未滿能量按超頻無效、超頻無敵擊碎障礙與結束清障防暴斃 | 處於 `Playing`。 | 1. 設定 `overdriveEnergy = 75.0%` 後按超頻鍵。<br>2. 補滿 `100.0%` 後按超頻鍵，期間撞擊障礙並通過 `NearMissSensor`。<br>3. 在 `overdriveTimer` 剩 `0.05 s` 時將一障礙置於距離主角 `1.5 units`（`< 2.5`）處並推進 `0.1 s`。 | `75%` 時按鍵無效；`100%` 啟動無敵 `5.0 s`，撞障會擊碎障礙回池且不死亡，期間不額外充能；倒數歸零瞬間 `2.5 units` 內重疊障礙被清除，主角維持 `Playing` 不暴斃。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
 | **`TC-PM-09`** | `SPAWN-01`、`SPAWN-02` | **[正常 / 整合]** 驗證 `ObjectPooler` 回收清空與 `ObstacleMover` 依速度左移／暫停靜止 | 處於 `Playing`，場上已有生成障礙與 `GroundChunk`。 | 1. 記錄 `1.0 s` 內障礙 X 位移（`v = 5.0`）。<br>2. 追蹤障礙移出左側邊界後之 `activeSelf` 狀態。<br>3. 切換至 `Paused` 觀察 `1.0 s`。<br>4. 恢復後觸發死亡再按 Retry 進 `Ready`。 | `Playing` 下 `1.0 s` 左移 `5.0 ± 0.1 units`，越界後自動 `activeSelf == false` 回池；`Paused` 期間座標完全不變；進 `Ready` 時活躍障礙數歸 `0` 且擦身鎖定旗標已重置。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
-| **`TC-PM-10`** | `SPAWN-03`、`TEST-01` | **[整合 / 邊界]** 最高速 `10.0 units/s` 無敵自動跑測 3 分鐘（`180 s`）防死局驗證 | `MainScene` 開啟測試無敵模式並鎖定／推進至 `10.0 units/s`。 | 1. 啟動連續 `180 s` 自動跑測。<br>2. 記錄每次生成之障礙類型、世界 X 座標與緩衝帶開始／結束時間。 | 全程生成序列中，相鄰障礙淨空皆 $\ge 10.0\ \text{units}$、高接矮淨空皆 $\ge 13.0\ \text{units}$、無連續 4 個同類障礙、每 8 組後必有 `2.50 s` 無障礙緩衝帶，違規數 `== 0`。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
-| **`TC-PM-11`** | `UI-01`、`UI-02`、`UI-03` | **[整合 / 狀態轉移]** 驗證五大 UI Panel 互斥顯示、HUD 即時同步與結算面板／榜單寫入 | `MainScene` 下 `MainCanvas` 五大 Panel 與 `LocalLeaderboard` 綁定完成。 | 1. 依序走過 `MainMenu → Ready → Playing(4次擦身+開啟超頻) → Paused → Playing → GameOver(得分2000)`。<br>2. 於 `GameOver` 等待 `0.35 s` 後輸入 `XYZ` 並點擊 Retry。 | 每次狀態僅顯示對應 Panel；HUD 分數隨移動增長、`100%` 出現滿格提示、超頻中顯示 `2X` 與倒數；`GameOver` 顯示分數/時間/擦身數與 `NEW RECORD!`，`XYZ - 2000` 寫入本地 Top 3。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
+| **`TC-PM-10`** | `SPAWN-03`、`TEST-01` | **[整合 / 邊界]** 最高速 `10.0 units/s` 無敵自動跑測 3 分鐘（`180 s`）防死局驗證 | `MainScene` 開啟測試無敵模式並鎖定／推進至 `10.0 units/s`。 | 1. 啟動連續 `180 s` 自動跑測。<br>2. 記錄每次生成之障礙類型、邊緣座標與緩衝帶開始／結束時間。 | 全程生成序列中，相鄰障礙邊緣淨空皆 $\ge 10.0\ \text{units}$、高接矮淨空皆 $\ge 13.0\ \text{units}$、無連 4 單體與連 2 `Obs_Combo_A`、每 8 次 `Spawn` 後必有 `2.50 s` 無障礙緩衝帶，違規數 `== 0`。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
+| **`TC-PM-11`** | `UI-01`、`UI-02`、`UI-03` | **[整合 / 狀態轉移]** 驗證五大 UI Panel 互斥／`Paused` 疊加顯示、HUD 即時同步與結算面板／榜單即時寫入 | `MainScene` 下 `MainCanvas` 五大 Panel 與 `LocalLeaderboard` 綁定完成。 | 1. 依序走過 `MainMenu → Ready → Playing(4次擦身+開啟超頻) → Paused → Playing → GameOver(得分5500)`。<br>2. 於 `GameOver` 等待 `0.35 s` 後輸入 `XYZ`（不點 Retry 先檢查 `PlayerPrefs`），再點擊 Retry。 | `Paused` 時 `Panel_Paused` 與靜態 `Panel_HUD` 同時 Active，其餘狀態互斥；HUD 顯示 `100%` 滿格提示與 `2X` 倒數；`GameOver` 顯示 `NEW RECORD!`，輸入 `XYZ` 即時寫入 `PlayerPrefs` 並保留第 1 名 `XYZ - 5500`。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
 | **`TC-PM-12`** | `CORE-02`、`DATA-02`、`SPAWN-01`、`SCORE-01` | **[整合測試]** 完整多局微／宏循環回歸（確保重玩重置乾淨且 `DefaultGameRules.asset` 零污染） | 全新啟動 `MainScene`。 | 1. 完成第一局完整遊玩（含跳躍、滑行、擦身、超頻、暫停、死亡結算）。<br>2. 點擊 Retry 開始第二局並於 `Ready` 按 `Space` 跑動 `5.0 s`。<br>3. 比對第二局初值與 `DefaultGameRules.asset` 原值。 | 第一局資料不殘留至第二局（分數、能量、擦身數、速度、經過時間皆正確重置再重新累計）；`DefaultGameRules.asset` 全數欄位與測試前完全相同。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
 
 ---
@@ -860,7 +873,7 @@ flowchart TD
 | Test ID | Feature ID | 測試目的（含測試類別） | 前置條件 | 操作步驟 | 預期結果 | 實際結果 | Pass/Fail/Not Run | 錯誤說明 | 證據 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
 | **`TC-MN-01`** | `PLAYER-01`、`PLAYER-02`、`PLAYER-03`、`PLAYER-04`、`TEST-01` | **[正常 / 邊界]** Unity Editor Gizmos 判定框檢視與擦身／撞擊公平手感驗證 | 於 Unity Editor 開啟 `MainScene` 並啟用 Scene 視窗 Gizmos。 | 1. 進入 Play 模式執行跑步、起跳、滑行與超頻。<br>2. 刻意貼近 `Obs_Low` 與 `Obs_High` 邊緣閃避，錄影或暫停檢視碰撞瞬間 Frame。 | Scene 視圖清楚繪製接地盒、滑行縮放後貼地碰撞盒、外圍 `NearMissSensor` 及 `2.5 units` 超頻清障圓；致命 Hitbox 未大於視覺輪廓，不出現「視覺沒碰到卻死亡」之情形。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
-| **`TC-MN-02`** | `AUDIO-01` | **[正常 / 狀態轉移]** BGM 與五類核心 SFX 聽覺回饋及暫停靜音／降音驗證 | `AudioManager` 已綁定 BGM 與 5 支 SFX 音訊檔，測試裝置開啟音量。 | 1. 從 `MainMenu` 進入 `Playing`。<br>2. 依序執行跳躍、滑行、擦身、啟動超頻與撞牆死亡。<br>3. 於 `Playing` 按 `ESC` 進 `Paused` 再恢復。 | 跳躍、滑行、擦身、超頻、撞擊皆有清楚且即時的對應 SFX（無明顯延遲或爆音）；進入 `Paused` 時 BGM 依規格暫停或降音，回到 `Playing` 正常續播。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
+| **`TC-MN-02`** | `AUDIO-01` | **[正常 / 狀態轉移]** BGM 與六類 SFX（含區分擊碎與死亡音效）及暫停 `0.25` 倍降音驗證 | `AudioManager` 已綁定 BGM 與 6 支 SFX 音訊檔，測試裝置開啟音量。 | 1. 從 `MainMenu` 進入 `Playing`。<br>2. 依序執行跳躍、滑行、擦身、啟動超頻、超頻擊碎障礙與常態死亡撞擊。<br>3. 於 `Playing` 按 `ESC` 進 `Paused` 再恢復。 | 跳躍、滑行、擦身、超頻、擊碎（`smashClip`）與死亡（`deathClip`）皆即時播放且擊碎與死亡音效明確區分；進 `Paused` 時 `bgmSource.volume` 降為 `0.25` 倍，恢復 `Playing` 還原 `1.0`。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
 | **`TC-MN-03`** | `SPAWN-02`、`UI-02`、`UI-03` | **[正常]** 多層視差背景、無縫地板循環與 `1920x1080` UI 視覺排版檢視 | 遊戲已配置美術／幾何替身素材與 `CanvasScaler (1920x1080)`。 | 1. 切換 Game 視窗為 `16:9 (1920x1080)` 及常見瀏覽器縮放視窗。<br>2. 遊玩至超頻啟動並死亡進入結算。 | 遠／中／近視差層速度層次分明、`GroundChunk` 接縫無閃爍黑線；`HUD`、`2X` 提示、`NEW RECORD!` 與排行榜文字不重疊、不裁切。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
 | **`TC-MN-04`** | `UI-01`、`CORE-02` | **[平台相容 / 正常]** Windows 獨立執行檔與 WebGL 瀏覽器建置雙平台實機測試 | 已分別完成 Windows Standalone 與 WebGL 平台建置。 | 1. 啟動 Windows `.exe`，檢查 `MainMenu` Exit 鈕並點擊測試關閉程式。<br>2. 於瀏覽器開啟 WebGL 建置，檢查建置包體積、幀率、Exit 鈕顯示、雙 Preset 切換與重整頁面後排行榜是否保留。 | Windows 版顯示 Exit 鈕且點擊可正常結束程式；WebGL 版容量 $\le 30\ \text{MB}$、穩定近 60 FPS、自動隱藏 Exit 鈕，且 `PlayerPrefs` 紀錄在瀏覽器重新整理後仍保留。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
 | **`TC-MN-05`** | `TEST-01` | **[整合 / 體驗驗證]** 外部玩家試玩流程驗證（對接第 2／3／4 章可觀察指標） | 已產出可遊玩原型建置，準備第 4.1 節 6 題李克特問卷。 | 1. 請測試者在無長篇教學下直接遊玩至少 4 局（Think-Aloud）。<br>2. 記錄單局擦身次數、能量滿格到開超頻延遲、重開反應時間與問卷填答。 | 測試者於 `10 s` 內理解基本雙鍵操作並完成開跑；實測過程中無因系統必死局或視角障礙卡死；產出客觀試玩紀錄以校準 `GameRules` `[待測試]` 參數。 | 尚未執行 | **Not Run** | — | 無（尚未執行） |
